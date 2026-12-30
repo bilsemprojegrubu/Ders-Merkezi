@@ -387,6 +387,7 @@
     if (yol === "seviye") return d ? seviyeTesti(d) : seviyeSec();
     if (yol === "sohbet") return window.YZ.sohbet(arac, k);
     if (yol === "ezber") return k ? window.EZBER.konu(arac, k) : window.EZBER.ana(arac);
+    if (yol === "baglan") return window.YZ.baglan(arac, id);
     if (yol === "ayar") return window.YZ.ayar(arac);
     if (yol === "tekrar") return tekrar();
     if (yol === "sinav") return sinavEkrani();

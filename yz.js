@@ -1,6 +1,7 @@
 // Yapay zekâ (isteğe bağlı). API anahtarı burada YOKTUR: Supabase fonksiyonunda saklanır (bkz. YAPAY-ZEKA.md).
 (function () {
   const sohbetler = {};
+  const ADRES = "https://pnmyvaefukgjccoezztu.supabase.co/functions/v1/ogretmen";
   const duz = html => { const d = document.createElement("div"); d.innerHTML = html.replace(/<figure>[\s\S]*?<\/figure>/g, ""); return d.textContent.replace(/\n\s*\n+/g, "\n"); };
 
   async function iste(a, govde) {
@@ -12,6 +13,13 @@
   const bagli = a => a.veri.ai && a.veri.ai.adres;
   const kurUyari = a => a.el("div", { class: "kart" }, a.el("b", {}, "Yapay zekâ bağlı değil (zorunlu değil)"),
     a.el("p", {}, "Anlatım, testler ve denemeler onsuz çalışır. Sohbet için bir kez bağlantı kurmak gerekir."), a.bag("Nasıl bağlanır?", "#/ayar", "ana"));
+
+  // Tek dokunuşla bağlanma: site/#/baglan/SIFRE (şifre depoda yazmaz, yalnızca linkte)
+  function baglan(a, sifre) {
+    if (sifre) { a.veri.ai = { adres: ADRES, sifre }; a.kaydet(); }
+    history.replaceState(null, "", "#/baglandi");
+    a.sayfa("Yapay zekâ", "#/", a.el("div", { class: "kart" }, a.el("h2", {}, "Bağlandı ✅"), a.el("p", {}, "Bu cihazda yapay zekâ öğretmen açıldı.")), a.bag("Sohbete git", "#/sohbet", "ana"));
+  }
 
   function ayar(a) {
     const adres = a.el("input", { type: "text", placeholder: "https://…supabase.co/functions/v1/ogretmen", autocomplete: "off" });
@@ -74,5 +82,5 @@
     } catch (e) { kutu.replaceChildren("Olmadı: " + e.message); }
   }
 
-  window.YZ = { ayar, sohbet, degerlendir };
+  window.YZ = { ayar, sohbet, degerlendir, baglan };
 })();
