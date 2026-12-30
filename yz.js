@@ -36,7 +36,7 @@
     const gecmis = sohbetler[anahtar] || (sohbetler[anahtar] = []);
     const liste = a.el("div", { "aria-live": "polite" });
     const balon = (rol, t) => a.el("div", { class: "balon" + (rol === "user" ? " ben" : "") }, t);
-    liste.append(balon("assistant", k ? `“${k.ad}” konusunda neresi takıldı? Yaz, başka bir örnekle anlatayım.` : "Biyolojiden neyi sormak istersin?"), ...gecmis.map(m => balon(m.role, m.content)));
+    liste.append(balon("assistant", k ? `“${k.ad}” konusunda neresi takıldı? Yaz, başka bir örnekle anlatayım.` : "Derslerden neyi sormak istersin?"), ...gecmis.map(m => balon(m.role, m.content)));
     const giris = a.el("textarea", { placeholder: "Sorunu yaz…" });
     const dugme = a.el("button", { class: "ana", onclick: async () => {
       const soru = giris.value.trim();

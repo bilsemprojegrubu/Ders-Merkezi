@@ -15,7 +15,8 @@
   const ARALIK = [1, 1, 3, 7, 14, 30]; // gün
   const gun = (ek = 0) => { const d = new Date(); d.setDate(d.getDate() + ek); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const karis = d => { const x = d.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
-  const kartlar = id => (KART[id] || []).map(([s, c, ipucu]) => ({ id: id + "|" + s, s, c, ipucu }));
+  const liste_ = id => KART[id] || (window.DERSLER || []).flatMap(d => d.uniteler.flatMap(u => u.konular)).find(x => x.id === id)?.kartlar || [];
+  const kartlar = id => liste_(id).map(([s, c, ipucu]) => ({ id: id + "|" + s, s, c, ipucu }));
 
   function durumlar(a) { a.veri.kart = a.veri.kart || {}; a.veri.ipucu = a.veri.ipucu || {}; return a.veri.kart; }
   const bekleyen = (a, liste) => liste.filter(k => !durumlar(a)[k.id] || durumlar(a)[k.id].tarih <= gun());
@@ -35,8 +36,8 @@
     if (!a.veri.yontem) return yontemSec(a, () => ana(a));
     a.sayfa("Ezber", "#/",
       a.el("div", { class: "kart" }, a.el("b", {}, "Yöntemin: " + YONTEM[a.veri.yontem][0]), a.el("button", { onclick: () => yontemSec(a, () => ana(a)) }, "Yöntemi değiştir")),
-      a.SIRA.filter(k => KART[k.id]).map(k => a.el("a", { class: "kart", href: "#/ezber/" + k.id }, a.el("b", {}, k.ad),
-        a.el("div", { class: "soluk" }, `Bugün ${bekleyen(a, kartlar(k.id)).length} / ${KART[k.id].length} kart`))));
+      a.SIRA.filter(k => liste_(k.id).length).map(k => a.el("a", { class: "kart", href: "#/ezber/" + k.id }, a.el("b", {}, k.ad),
+        a.el("div", { class: "soluk" }, `Bugün ${bekleyen(a, kartlar(k.id)).length} / ${liste_(k.id).length} kart`))));
   }
 
   // ipucu / kendi şifren

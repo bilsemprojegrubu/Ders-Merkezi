@@ -41,7 +41,10 @@
     return e;
   }
   const karistir = d => { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const sade = t => t.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9 ]/g, "").replace(/\s+/g, " ").trim();
+  // Sayılarda eksi, virgül/nokta ve kesir çizgisi korunur ("-5" ile "5" aynı sayılmasın)
+  const sade = t => t.toLocaleLowerCase("tr").replace(/−/g, "-").replace(/(\d),(?=\d)/g, "$1.")
+    .replace(/-(?!\d)|([a-zçğıöşü0-9])-/g, "$1").replace(/[./](?!\d)/g, "")
+    .replace(/[^a-zçğıöşü0-9 ./-]/g, "").replace(/\s+/g, " ").trim();
   function sayfa(baslik, geri, ...icerik) {
     document.getElementById("baslik").textContent = baslik;
     const g = document.getElementById("geri");
@@ -105,8 +108,14 @@
       el("a", { class: "dugme", href: "https://tymm.meb.gov.tr", target: "_blank", rel: "noopener" }, "Tüm MEB kitapları"));
   }
 
-  function seviyeTesti() {
-    const sorular = SIRA.flatMap(k => [1, 2].map(z => {
+  function seviyeSec() {
+    sayfa("Seviye testi", "#/", el("p", { class: "soluk" }, "Hangi dersten? Her konudan iki soru gelir."),
+      DERSLER.map(d => bag(d.ad, "#/seviye/" + d.id, "ana")));
+  }
+
+  function seviyeTesti(d) {
+    const liste = d.uniteler.flatMap(u => u.konular);
+    const sorular = liste.flatMap(k => [1, 2].map(z => {
       const uygun = yeniler(k.sorular.filter(q => q.z === z && !veri.hatali[q.id]));
       return uygun[0];
     }).filter(Boolean));
@@ -115,9 +124,9 @@
     function sor() {
       if (no >= sorular.length) {
         veri.seviyeTesti = true;
-        SIRA.forEach(k => { veri.seviye[k.id] = 1 + (puan[k.id] || 0); sonucEkle(k.id, (puan[k.id] || 0) / 2); });
+        liste.forEach(k => { veri.seviye[k.id] = 1 + (puan[k.id] || 0); sonucEkle(k.id, (puan[k.id] || 0) / 2); });
         kaydet();
-        const zayif = SIRA.filter(k => !puan[k.id] || puan[k.id] < 2);
+        const zayif = liste.filter(k => !puan[k.id] || puan[k.id] < 2);
         return sayfa("Seviye sonucu", "#/",
           el("div", { class: "kart" }, el("h2", {}, `${Object.values(puan).reduce((a, b) => a + b, 0)} / ${sorular.length}`),
             el("p", {}, zayif.length ? "Önce şu konulara bakmanı öneririm:" : "Hepsi doğru! Testler zor sorulardan başlayacak.")),
@@ -165,7 +174,8 @@
       if (no >= toplam) {
         return sayfa(baslik, geri, el("div", { class: "kart" }, el("h2", {}, `${dogruSayisi} / ${toplam} doğru`),
           el("p", {}, dogruSayisi / toplam >= 0.8 ? "Harika! Şimdi birine anlatmayı dene." : "Yanlışların “Tekrar” bölümüne kaydedildi.")),
-          bag("Devam", geri, "ana"), bag("Tekrar ekranı", "#/tekrar"));
+          konuId ? el("button", { class: "ana", onclick: () => yonlendir() }, "🔁 Devam et: yeni sorular") : null,
+          bag("Konuya dön", geri), bag("Tekrar ekranı", "#/tekrar"));
       }
       const q = sec(); sorulan.add(q.id); gorduk(q); no++;
       const basla = Date.now();
@@ -245,7 +255,7 @@
       el("div", { class: "kart" }, el("b", {}, `${yanlislar.length} yanlış soru bekliyor`),
         yanlislar.length ? bag("Yanlışlarımı çöz", "#/yanlislar", "ana") : el("p", { class: "soluk" }, "Test çözdükçe yanlışların burada birikir.")),
       el("h2", {}, "Konuların (zayıftan güçlüye)"),
-      calisilan.length ? calisilan.map(k => el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ad),
+      calisilan.length ? calisilan.map(k => el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ders + " · " + k.ad),
         el("div", { class: "soluk" }, `${durum(k.id)} · %${Math.round(basari(k.id) * 100)}`),
         el("div", { class: "cubuk" }, el("i", { style: `width:${Math.round(basari(k.id) * 100)}%` })))) : el("p", { class: "soluk" }, "Henüz çalışılan konu yok."));
   }
@@ -253,7 +263,7 @@
   // ---- yazılıya hazırlık ----
   const gunBasi = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   function sinavEkrani() {
-    const s = veri.sinav || { tarih: "", konular: SIRA.map(k => k.id) };
+    const s = veri.sinav || { tarih: "", konular: [] };
     const tarih = el("input", { type: "date", value: s.tarih });
     const kutular = SIRA.map(k => el("input", { type: "checkbox", value: k.id, checked: s.konular.includes(k.id) }));
     const cikti = el("div");
@@ -282,7 +292,7 @@
     }
     sayfa("Yazılıya hazırlık", null,
       el("div", { class: "kart" }, el("b", {}, "Sınav tarihi"), tarih, el("h3", {}, "Sınav konuları"),
-        SIRA.map((k, i) => el("label", { class: "sec" }, kutular[i], k.ad))),
+        SIRA.map((k, i) => [i === 0 || SIRA[i - 1].ders !== k.ders ? el("h3", {}, k.ders) : null, el("label", { class: "sec" }, kutular[i], k.ad)])),
       el("button", { class: "ana", onclick: plan }, "📅 Çalışma planı çıkar"),
       el("button", { onclick: () => { sakla(); if (secili().length) location.hash = "#/deneme"; else plan(); } }, "📝 Açık uçlu deneme çöz"),
       cikti);
@@ -290,7 +300,8 @@
   }
 
   function deneme() {
-    const konular = (veri.sinav && veri.sinav.konular.filter(id => KONU[id])) || SIRA.map(k => k.id);
+    let konular = ((veri.sinav && veri.sinav.konular) || []).filter(id => KONU[id]);
+    if (!konular.length) konular = SIRA.map(k => k.id);
     // her konudan sırayla birer soru, en fazla 8
     const kuyruk = karistir(konular).map(id => yeniler(KONU[id].acik.concat(window.acikUret(id))));
     const sorular = [];
@@ -332,13 +343,13 @@
       a.classList.toggle("acik", h === sekme);
     });
     if (yol === "konu" && k) return konu(k);
-    if (yol === "test" && k) return test(k.ad, k.sorular.concat(window.soruUret(k.id, 30)), "#/konu/" + k.id, 8, k.id);
+    if (yol === "test" && k) return test(k.ad, k.sorular.concat(window.soruUret(k.id, 30)), "#/konu/" + k.id, 10, k.id);
     if (yol === "anlat" && k) return anlat(k);
     if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);
     const d = DERSLER.find(x => x.id === id);
     if (yol === "ders" && d) return ders(d);
     if (yol === "kitaplar") return kitaplar();
-    if (yol === "seviye") return seviyeTesti();
+    if (yol === "seviye") return d ? seviyeTesti(d) : seviyeSec();
     if (yol === "sohbet") return window.YZ.sohbet(arac, k);
     if (yol === "ezber") return k ? window.EZBER.konu(arac, k) : window.EZBER.ana(arac);
     if (yol === "ayar") return window.YZ.ayar(arac);

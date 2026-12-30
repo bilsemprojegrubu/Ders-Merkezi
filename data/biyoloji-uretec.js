@@ -74,6 +74,8 @@
 
   // Konu için n tane birbirinden farklı yeni soru
   window.soruUret = function (id, n) {
+    const k = (window.DERSLER || []).flatMap(d => d.uniteler.flatMap(u => u.konular)).find(x => x.id === id);
+    if (k && k.uret) return k.uret(n);
     if (!IFADE[id]) return [];
     const kaynak = [() => ifadeSorusu(id), ...(ESLESTIRME[id] || []).map(g => () => eslesmeSorusu(g))];
     if (OZEL[id]) kaynak.push(OZEL[id]);
