@@ -6,6 +6,7 @@
 - Biyoloji · 1. Tema: Yaşam (8 konu): anlatım, "Anlamadım" anlatımı, test, sen anlat
 - Sürekli yenilenen sorular, seviye testi, yanlış tekrarı, yazılı planı, açık uçlu deneme
 - MEB ders kitaplarına linkler
+- Ezber: kart, yazarak hatırlama ya da eşleştirme (aralıklı tekrar)
 - İlerleme yalnızca kullandığın cihazda saklanır.
 
 Yapay zekâ isteğe bağlıdır: [YAPAY-ZEKA.md](YAPAY-ZEKA.md). Puan, rozet ve Pomodoro sonraki adımda.

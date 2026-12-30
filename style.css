@@ -40,3 +40,4 @@ svg .kt{fill:#e5e7eb}svg .r0{fill:#a5b4fc}svg .r1{fill:#fcd34d}svg .r2{fill:#86e
 .pasif{opacity:.6}.oneri{border:2px solid var(--ana)}
 .balon{padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;background:var(--kart);border:1px solid var(--cizgi)}.balon.ben{background:var(--ana);color:#fff;margin-left:15%}
 [hidden]{display:none!important}
+.buyuk{font-size:1.25rem;font-weight:600;text-align:center;padding:30px 14px}.secili{border:2px solid var(--ana)!important}

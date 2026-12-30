@@ -83,7 +83,7 @@
       parca.push(d ? el("a", { class: "kart", href: "#/ders/" + d.id }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Anlatım, test ve deneme hazır"))
         : el("div", { class: "kart pasif" }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Konular yakında · kitabı Kitaplar sekmesinde")));
     });
-    parca.push(bag("🎯 Seviye testi", "#/seviye"), bag("⚙️ Yapay zekâ ayarı", "#/ayar"));
+    parca.push(bag("🧠 Ezber çalış", "#/ezber", "ana"), bag("🎯 Seviye testi", "#/seviye"), bag("⚙️ Yapay zekâ ayarı", "#/ayar"));
     sayfa("Ders Merkezi", null, parca);
   }
 
@@ -144,7 +144,8 @@
       el("button", { onclick: () => { kutu.hidden = false; kutu.scrollIntoView({ behavior: "smooth" }); } }, "🤔 Anlamadım"),
       kutu,
       bag("💬 Yapay zekâ öğretmene sor", "#/sohbet/" + k.id),
-      bag("🗣️ Sen anlat", "#/anlat/" + k.id));
+      bag("🗣️ Sen anlat", "#/anlat/" + k.id),
+      bag("🧠 Ezberle", "#/ezber/" + k.id));
   }
 
   // Test: doğru yapınca zorlaşır, yanlışta kolaylaşır; önce yanlış yaptıkların gelir.
@@ -339,6 +340,7 @@
     if (yol === "kitaplar") return kitaplar();
     if (yol === "seviye") return seviyeTesti();
     if (yol === "sohbet") return window.YZ.sohbet(arac, k);
+    if (yol === "ezber") return k ? window.EZBER.konu(arac, k) : window.EZBER.ana(arac);
     if (yol === "ayar") return window.YZ.ayar(arac);
     if (yol === "tekrar") return tekrar();
     if (yol === "sinav") return sinavEkrani();
