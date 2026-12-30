@@ -10,6 +10,7 @@
     { ders: "Türk Dili ve Edebiyatı", kitaplar: [kitap("Ders kitabı", "turk-dili-ve-edebiyati-9sinif-ders-kitabi_20261006_100252_162.pdf")] },
     { ders: "Tarih", kitaplar: [kitap("Ders kitabı", "tarih-9sinif-ders-kitabi_20261006_121514_240.pdf")] },
     { ders: "Coğrafya", kitaplar: [kitap("Ders kitabı", "cografya-dersi-9sinif-ders-kitabi_20260907_201524_569.pdf")] },
+    { ders: "Din Kültürü ve Ahlak Bilgisi", kitaplar: [kitap("Ders kitabı", "din-kulturu-ve-ahlak-bilgisi-9sinif-ders-kitabi_20261003_185509_939.pdf")] },
     { ders: "İngilizce", kitaplar: [kitap("Ders kitabı", "ingilizce-dersi-9-sinif-ders-kitabi.pdf"), kitap("Çalışma kitabı", "ingilizce-dersi-9sinif-calisma-kitabi_20261013_172611_034.pdf")] }
   ];
 })();
