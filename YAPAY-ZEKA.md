@@ -2,6 +2,8 @@
 
 Uygulama bunsuz da çalışır. Bağlarsan: sohbet, "Sen anlat" değerlendirmesi ve yapay zekânın yazdığı yeni sorular açılır.
 
+**Ücretsiz yol (Groq):** console.groq.com adresinde hesabı bir yetişkin açar, **API Keys → Create API Key** der ve anahtarı Supabase Secrets bölümüne `GROQ_API_KEY` adıyla ekler. Günlük ve dakikalık istek sınırı vardır. Aşağıdaki Claude adımları ücretli seçenektir.
+
 **Kim yapmalı:** API anahtarı hesabı 18 yaş ve üzeri içindir. Hesabı açma ve ödeme işini bir yetişkin (veli ya da danışman öğretmen) yapmalı. Kullanım ücretlidir; hesapta harcama sınırı belirleyin.
 
 1. platform.claude.com üzerinde bir API anahtarı oluştur.
