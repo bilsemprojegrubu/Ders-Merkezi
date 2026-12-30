@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   const DERSLER = window.DERSLER || [];
+  const YZ_ACIK = false; // yapay zekâ düğmeleri şimdilik kapalı; true yapınca geri gelir
   const ekran = document.getElementById("ekran");
 
   // ---- konular ve soru kimlikleri ----
@@ -119,7 +120,7 @@
       parca.push(d ? el("a", { class: "kart", href: "#/ders/" + d.id }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Anlatım, test ve deneme hazır"))
         : el("div", { class: "kart pasif" }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Konular yakında · kitabı Kitaplar sekmesinde")));
     });
-    parca.push(bag("🧠 Ezber çalış", "#/ezber", "ana"), bag("🎯 Seviye testi", "#/seviye"), bag("⚙️ Yapay zekâ ayarı", "#/ayar"));
+    parca.push(bag("🧠 Ezber çalış", "#/ezber", "ana"), bag("🎯 Seviye testi", "#/seviye"), YZ_ACIK ? bag("⚙️ Yapay zekâ ayarı", "#/ayar") : null);
     sayfa("Ders Merkezi", null, parca);
   }
 
@@ -185,7 +186,7 @@
       bag("✅ Anladım mı, test et", "#/test/" + k.id, "ana"),
       el("button", { onclick: () => { kutu.hidden = false; kutu.scrollIntoView({ behavior: "smooth" }); } }, "🤔 Anlamadım"),
       kutu,
-      bag("💬 Yapay zekâ öğretmene sor", "#/sohbet/" + k.id),
+      YZ_ACIK ? bag("💬 Yapay zekâ öğretmene sor", "#/sohbet/" + k.id) : null,
       bag("🗣️ Sen anlat", "#/anlat/" + k.id),
       bag("🧠 Ezberle", "#/ezber/" + k.id));
   }
@@ -277,7 +278,7 @@
           } }, "Sonucu kaydet"));
         kontrol.scrollIntoView({ behavior: "smooth" });
       } }, "Bitirdim, kontrol et"),
-      el("button", { onclick: () => window.YZ.degerlendir(arac, k, yazi.value, kontrol) }, "🤖 Yapay zekâ değerlendirsin"),
+      YZ_ACIK ? el("button", { onclick: () => window.YZ.degerlendir(arac, k, yazi.value, kontrol) }, "🤖 Yapay zekâ değerlendirsin") : null,
       kontrol);
   }
 
@@ -385,10 +386,10 @@
     if (yol === "ders" && d) return ders(d);
     if (yol === "kitaplar") return kitaplar();
     if (yol === "seviye") return d ? seviyeTesti(d) : seviyeSec();
-    if (yol === "sohbet") return window.YZ.sohbet(arac, k);
+    if (YZ_ACIK && yol === "sohbet") return window.YZ.sohbet(arac, k);
     if (yol === "ezber") return k ? window.EZBER.konu(arac, k) : window.EZBER.ana(arac);
-    if (yol === "baglan") return window.YZ.baglan(arac, id);
-    if (yol === "ayar") return window.YZ.ayar(arac);
+    if (YZ_ACIK && yol === "baglan") return window.YZ.baglan(arac, id);
+    if (YZ_ACIK && yol === "ayar") return window.YZ.ayar(arac);
     if (yol === "tekrar") return tekrar();
     if (yol === "sinav") return sinavEkrani();
     if (yol === "deneme") return deneme();
