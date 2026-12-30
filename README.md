@@ -4,10 +4,11 @@
 
 ## Şu an ne var?
 - Biyoloji · 1. Tema: Yaşam (8 konu): anlatım, "Anlamadım" anlatımı, test, sen anlat
-- Yanlış soru tekrarı, yazılı planı, açık uçlu deneme
+- Sürekli yenilenen sorular, seviye testi, yanlış tekrarı, yazılı planı, açık uçlu deneme
+- MEB ders kitaplarına linkler
 - İlerleme yalnızca kullandığın cihazda saklanır.
 
-Yapay zekâ henüz bağlı değil. Puan, rozet ve Pomodoro sonraki adımda.
+Yapay zekâ isteğe bağlıdır: [YAPAY-ZEKA.md](YAPAY-ZEKA.md). Puan, rozet ve Pomodoro sonraki adımda.
 
 ## Çalıştırma
 Kurulum yok: `index.html` dosyasını tarayıcıda aç.

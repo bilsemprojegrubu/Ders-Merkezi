@@ -15,7 +15,7 @@
 
   // ---- kayıt (yalnızca bu cihazda) ----
   const ANAHTAR = "dersmerkezi";
-  let veri = { konu: {}, yanlis: {}, hatali: {}, anlatim: {}, sinav: null, denemeler: [] };
+  let veri = { konu: {}, yanlis: {}, hatali: {}, anlatim: {}, sinav: null, denemeler: [], seviye: {}, gorulen: [], seviyeTesti: false, ai: null };
   try { veri = Object.assign(veri, JSON.parse(localStorage.getItem(ANAHTAR) || "{}")); } catch (e) { /* kayıt yoksa boş başla */ }
   function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(veri)); } catch (e) { /* depolama kapalı */ } }
   function kayit(id) { return veri.konu[id] || (veri.konu[id] = { son: [] }); }
@@ -51,18 +51,87 @@
   }
   const bag = (yazi, adres, sinif) => el("a", { href: adres, class: "dugme " + (sinif || "") }, yazi);
 
+  // Daha önce görülmemiş sorular öne; görülenlerde en eski önce
+  function yeniler(liste) {
+    return karistir(liste).sort((a, b) => veri.gorulen.lastIndexOf(a.id) - veri.gorulen.lastIndexOf(b.id));
+  }
+  function gorduk(q) { veri.gorulen = veri.gorulen.filter(x => x !== q.id).concat(q.id).slice(-500); kaydet(); }
+  function kisaForm(q, bitti) {
+    const giris = el("input", { type: "text", placeholder: "Cevabını yaz", autocomplete: "off" });
+    const form = el("form", { onsubmit: e => {
+      e.preventDefault();
+      if (!sade(giris.value) || giris.disabled) return;
+      giris.disabled = true; form.querySelector("button").disabled = true;
+      bitti(q.cevaplar.some(c => sade(c) === sade(giris.value)));
+    } }, giris, el("button", { class: "ana" }, "Cevapla"));
+    return form;
+  }
+  const yanlisSorular = () => Object.entries(veri.yanlis)
+    .map(([id, v]) => typeof v === "object" ? v : SIRA.flatMap(k => k.sorular).find(q => q.id === id))
+    .filter(q => q && KONU[q.konu] && !veri.hatali[q.id]);
+
   // ---- ekranlar ----
   function dersler() {
     const parca = [];
-    DERSLER.forEach(d => {
-      parca.push(el("h2", {}, d.ad));
-      d.uniteler.forEach(u => {
-        parca.push(el("p", { class: "soluk" }, u.ad));
-        u.konular.forEach(k => parca.push(el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ad), el("div", { class: "soluk" }, durum(k.id)))));
-      });
+    if (!veri.seviyeTesti) parca.push(el("div", { class: "kart oneri" }, el("b", {}, "🎯 Seviye testi (önerilir)"),
+      el("p", { class: "soluk" }, "Her konudan iki soru. Sonucuna göre soruların zorluğunu ayarlarım. İstemezsen geçebilirsin."),
+      bag("Teste başla", "#/seviye", "ana"),
+      el("button", { onclick: () => { veri.seviyeTesti = true; kaydet(); dersler(); } }, "Şimdi değil")));
+    parca.push(el("h2", {}, "Dersler"));
+    (window.KITAPLAR || []).forEach(x => {
+      const d = DERSLER.find(y => y.ad === x.ders);
+      parca.push(d ? el("a", { class: "kart", href: "#/ders/" + d.id }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Anlatım, test ve deneme hazır"))
+        : el("div", { class: "kart pasif" }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Konular yakında · kitabı Kitaplar sekmesinde")));
     });
-    parca.push(el("p", { class: "soluk" }, "Diğer dersler sonra eklenecek. Metinler MEB 9. sınıf kitabından sadeleştirildi; bir şey kitapla çelişirse kitaba ve öğretmenine güven."));
+    parca.push(bag("🎯 Seviye testi", "#/seviye"), bag("⚙️ Yapay zekâ ayarı", "#/ayar"));
     sayfa("Ders Merkezi", null, parca);
+  }
+
+  function ders(d) {
+    const parca = [];
+    d.uniteler.forEach(u => {
+      parca.push(el("h2", {}, u.ad));
+      u.konular.forEach(k => parca.push(el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ad), el("div", { class: "soluk" }, durum(k.id)))));
+    });
+    parca.push(el("p", { class: "soluk" }, "Metinler MEB kitabına dayanarak yazıldı; bir şey kitapla çelişirse kitaba ve öğretmenine güven."));
+    sayfa(d.ad, "#/", parca);
+  }
+
+  function kitaplar() {
+    sayfa("Ders kitapları", null,
+      el("p", { class: "soluk" }, "Resmi MEB PDF'leri. Büyük dosyalardır (yaklaşık 100 MB olabilir), mümkünse Wi-Fi ile aç."),
+      (window.KITAPLAR || []).map(x => el("div", { class: "kart" }, el("b", {}, x.ders),
+        x.kitaplar.map(k => el("a", { class: "dugme", href: k.adres, target: "_blank", rel: "noopener" }, "📕 " + k.ad)))),
+      el("a", { class: "dugme", href: "https://tymm.meb.gov.tr", target: "_blank", rel: "noopener" }, "Tüm MEB kitapları"));
+  }
+
+  function seviyeTesti() {
+    const sorular = SIRA.flatMap(k => [1, 2].map(z => {
+      const uygun = yeniler(k.sorular.filter(q => q.z === z && !veri.hatali[q.id]));
+      return uygun[0];
+    }).filter(Boolean));
+    const puan = {};
+    let no = 0;
+    function sor() {
+      if (no >= sorular.length) {
+        veri.seviyeTesti = true;
+        SIRA.forEach(k => { veri.seviye[k.id] = 1 + (puan[k.id] || 0); sonucEkle(k.id, (puan[k.id] || 0) / 2); });
+        kaydet();
+        const zayif = SIRA.filter(k => !puan[k.id] || puan[k.id] < 2);
+        return sayfa("Seviye sonucu", "#/",
+          el("div", { class: "kart" }, el("h2", {}, `${Object.values(puan).reduce((a, b) => a + b, 0)} / ${sorular.length}`),
+            el("p", {}, zayif.length ? "Önce şu konulara bakmanı öneririm:" : "Hepsi doğru! Testler zor sorulardan başlayacak.")),
+          zayif.map(k => el("a", { class: "kart", href: "#/konu/" + k.id }, k.ad)), bag("Ana ekran", "#/", "ana"));
+      }
+      const q = sorular[no++];
+      gorduk(q);
+      sayfa("Seviye testi", "#/",
+        el("p", { class: "soluk" }, `Soru ${no} / ${sorular.length} · Bilmiyorsan “Bilmiyorum” de.`),
+        el("div", { class: "kart" }, el("b", {}, q.s)),
+        q.tip === "sik" ? karistir(q.secenekler).map(s => el("button", { class: "secenek", onclick: () => { if (s === q.secenekler[0]) puan[q.konu] = (puan[q.konu] || 0) + 1; sor(); } }, s)) : kisaForm(q, d => { if (d) puan[q.konu] = (puan[q.konu] || 0) + 1; sor(); }),
+        el("button", { onclick: sor }, "Bilmiyorum"));
+    }
+    sor();
   }
 
   function konu(k) {
@@ -74,20 +143,21 @@
       bag("✅ Anladım mı, test et", "#/test/" + k.id, "ana"),
       el("button", { onclick: () => { kutu.hidden = false; kutu.scrollIntoView({ behavior: "smooth" }); } }, "🤔 Anlamadım"),
       kutu,
+      bag("💬 Yapay zekâ öğretmene sor", "#/sohbet/" + k.id),
       bag("🗣️ Sen anlat", "#/anlat/" + k.id));
   }
 
   // Test: doğru yapınca zorlaşır, yanlışta kolaylaşır; önce yanlış yaptıkların gelir.
-  function test(baslik, havuz, geri, adet) {
+  function test(baslik, havuz, geri, adet, konuId) {
     havuz = havuz.filter(q => !veri.hatali[q.id]);
     const toplam = Math.min(adet, havuz.length);
     const sorulan = new Set();
-    let seviye = 1, no = 0, dogruSayisi = 0;
+    let seviye = veri.seviye[konuId] || 1, no = 0, dogruSayisi = 0;
     if (!toplam) return sayfa(baslik, geri, el("div", { class: "kart" }, "Burada sorulacak soru kalmadı."), bag("Derslere dön", "#/", "ana"));
 
     function sec() {
-      const kalan = karistir(havuz.filter(q => !sorulan.has(q.id)));
-      const puan = q => Math.abs(q.z - seviye) * 2 - (veri.yanlis[q.id] ? 1 : 0);
+      const kalan = yeniler(havuz.filter(q => !sorulan.has(q.id)));
+      const puan = q => Math.abs(q.z - seviye) * 2 + (veri.gorulen.includes(q.id) ? 5 : 0) - (veri.yanlis[q.id] ? 1 : 0);
       return kalan.sort((a, b) => puan(a) - puan(b))[0];
     }
     function sor() {
@@ -96,7 +166,7 @@
           el("p", {}, dogruSayisi / toplam >= 0.8 ? "Harika! Şimdi birine anlatmayı dene." : "Yanlışların “Tekrar” bölümüne kaydedildi.")),
           bag("Devam", geri, "ana"), bag("Tekrar ekranı", "#/tekrar"));
       }
-      const q = sec(); sorulan.add(q.id); no++;
+      const q = sec(); sorulan.add(q.id); gorduk(q); no++;
       const basla = Date.now();
       const sonuc = el("div", { "aria-live": "polite" });
       const alan = el("div");
@@ -104,7 +174,8 @@
       function bitir(dogru) {
         const sure = (Date.now() - basla) / 1000;
         if (dogru) { dogruSayisi++; delete veri.yanlis[q.id]; seviye = Math.min(3, seviye + (sure < 25 ? 1 : 0.5)); }
-        else { veri.yanlis[q.id] = 1; seviye = Math.max(1, seviye - 1); }
+        else { veri.yanlis[q.id] = q; seviye = Math.max(1, seviye - 1); }
+        if (konuId) veri.seviye[konuId] = Math.round(seviye);
         sonucEkle(q.konu, dogru ? 1 : 0);
         const dogruCevap = q.tip === "sik" ? q.secenekler[0] : q.cevaplar[0];
         const kutu = el("div", { class: "kart" },
@@ -127,14 +198,7 @@
         } }, s));
         alan.append(...dugmeler);
       } else {
-        const giris = el("input", { type: "text", placeholder: "Cevabını yaz", autocomplete: "off" });
-        const form = el("form", { onsubmit: e => {
-          e.preventDefault();
-          if (!sade(giris.value) || giris.disabled) return;
-          giris.disabled = true; form.querySelector("button").disabled = true;
-          bitir(q.cevaplar.some(c => sade(c) === sade(giris.value)));
-        } }, giris, el("button", { class: "ana" }, "Cevapla"));
-        alan.append(form);
+        alan.append(kisaForm(q, bitir));
       }
       sayfa(baslik, geri,
         el("p", { class: "soluk" }, `Soru ${no} / ${toplam} · ${["", "Kolay", "Orta", "Zor"][q.z]}`),
@@ -158,7 +222,7 @@
         const kutular = k.maddeler.map(m => el("input", { type: "checkbox" }));
         kontrol.hidden = false;
         kontrol.replaceChildren(el("h3", {}, "Kendini kontrol et"),
-          el("p", { class: "soluk" }, "Yazında gerçekten anlattıklarını işaretle. (Yazını okuyup değerlendiren yapay zekâ henüz bağlı değil.)"),
+          el("p", { class: "soluk" }, "Yazında gerçekten anlattıklarını işaretle."),
           ...k.maddeler.map((m, i) => el("label", { class: "sec" }, kutular[i], m)),
           el("button", { onclick: e => {
             const eksik = k.maddeler.filter((m, i) => !kutular[i].checked);
@@ -169,11 +233,12 @@
           } }, "Sonucu kaydet"));
         kontrol.scrollIntoView({ behavior: "smooth" });
       } }, "Bitirdim, kontrol et"),
+      el("button", { onclick: () => window.YZ.degerlendir(arac, k, yazi.value, kontrol) }, "🤖 Yapay zekâ değerlendirsin"),
       kontrol);
   }
 
   function tekrar() {
-    const yanlislar = SIRA.flatMap(k => k.sorular).filter(q => veri.yanlis[q.id] && !veri.hatali[q.id]);
+    const yanlislar = yanlisSorular();
     const calisilan = SIRA.filter(k => basari(k.id) !== null).sort((a, b) => basari(a.id) - basari(b.id));
     sayfa("Tekrar", null,
       el("div", { class: "kart" }, el("b", {}, `${yanlislar.length} yanlış soru bekliyor`),
@@ -226,9 +291,10 @@
   function deneme() {
     const konular = (veri.sinav && veri.sinav.konular.filter(id => KONU[id])) || SIRA.map(k => k.id);
     // her konudan sırayla birer soru, en fazla 8
-    const kuyruk = karistir(konular).map(id => karistir(KONU[id].acik));
+    const kuyruk = karistir(konular).map(id => yeniler(KONU[id].acik.concat(window.acikUret(id))));
     const sorular = [];
     for (let tur = 0; sorular.length < 8 && kuyruk.some(k => k[tur]); tur++) kuyruk.forEach(k => { if (k[tur] && sorular.length < 8) sorular.push(k[tur]); });
+    sorular.forEach(gorduk);
     const alanlar = sorular.map(() => el("textarea", { placeholder: "Cevabın…" }));
     const cevapAlani = sorular.map(() => el("div"));
     const kutular = [];
@@ -261,17 +327,26 @@
     const k = KONU[id];
     document.querySelectorAll("nav a").forEach(a => {
       const h = a.getAttribute("href");
-      a.classList.toggle("acik", yol === "tekrar" || yol === "yanlislar" ? h === "#/tekrar" : yol === "sinav" || yol === "deneme" ? h === "#/sinav" : h === "#/");
+      const sekme = { tekrar: "#/tekrar", yanlislar: "#/tekrar", sinav: "#/sinav", deneme: "#/sinav", kitaplar: "#/kitaplar", sohbet: "#/sohbet" }[yol] || "#/";
+      a.classList.toggle("acik", h === sekme);
     });
     if (yol === "konu" && k) return konu(k);
-    if (yol === "test" && k) return test(k.ad, k.sorular, "#/konu/" + k.id, 6);
+    if (yol === "test" && k) return test(k.ad, k.sorular.concat(window.soruUret(k.id, 30)), "#/konu/" + k.id, 8, k.id);
     if (yol === "anlat" && k) return anlat(k);
-    if (yol === "yanlislar") return test("Yanlışlarım", SIRA.flatMap(x => x.sorular).filter(q => veri.yanlis[q.id]), "#/tekrar", 10);
+    if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);
+    const d = DERSLER.find(x => x.id === id);
+    if (yol === "ders" && d) return ders(d);
+    if (yol === "kitaplar") return kitaplar();
+    if (yol === "seviye") return seviyeTesti();
+    if (yol === "sohbet") return window.YZ.sohbet(arac, k);
+    if (yol === "ayar") return window.YZ.ayar(arac);
     if (yol === "tekrar") return tekrar();
     if (yol === "sinav") return sinavEkrani();
     if (yol === "deneme") return deneme();
     dersler();
   }
+  // yapay zekâ dosyasının kullandığı parçalar
+  const arac = { el, sayfa, bag, veri, kaydet, KONU, SIRA, sonucEkle, test, ekran };
   window.addEventListener("hashchange", yonlendir);
   yonlendir();
 })();
