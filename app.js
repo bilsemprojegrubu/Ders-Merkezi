@@ -74,8 +74,41 @@
     .filter(q => q && KONU[q.konu] && !veri.hatali[q.id]);
 
   // ---- ekranlar ----
+  // sınava kalan gün (tarih yoksa ya da geçtiyse null)
+  function kalanGun() {
+    if (!veri.sinav || !veri.sinav.tarih) return null;
+    const [y, a, g] = veri.sinav.tarih.split("-").map(Number);
+    const n = Math.round((new Date(y, a - 1, g) - gunBasi(new Date())) / 864e5);
+    return n >= 0 ? n : null;
+  }
+  // Telefonun takvimine alarm: uygulama kapalıyken de bildirim gelir
+  function takvimDosyasi() {
+    const [y, a, g] = veri.sinav.tarih.split("-").map(Number);
+    const iki = n => String(n).padStart(2, "0");
+    const damga = d => `${d.getFullYear()}${iki(d.getMonth() + 1)}${iki(d.getDate())}T${iki(d.getHours())}${iki(d.getMinutes())}00`;
+    const olaylar = [[7, 17, "Sınavına 7 gün kaldı"], [3, 17, "Sınavına 3 gün kaldı"], [1, 17, "Yarın sınav! Deneme çöz, yanlışlarına bak"], [0, 7, "Bugün sınav günü. Başarılar!"]]
+      .map(([once, saat, ad]) => ({ t: new Date(y, a - 1, g - once, saat), ad, once }))
+      .filter(o => o.t > new Date());
+    if (!olaylar.length) return null;
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ders Merkezi//TR",
+      ...olaylar.flatMap(o => ["BEGIN:VEVENT", `UID:dersmerkezi-${veri.sinav.tarih}-${o.once}`, `DTSTAMP:${damga(new Date())}`, `DTSTART:${damga(o.t)}`, "DURATION:PT30M", `SUMMARY:${o.ad.replace(/,/g, "\\,")}`,
+        "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${o.ad.replace(/,/g, "\\,")}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"]),
+      "END:VCALENDAR", ""].join("\r\n");
+  }
+  function takvimeEkle(not) {
+    const ics = veri.sinav && veri.sinav.tarih && takvimDosyasi();
+    if (!ics) { not.textContent = "Önce ileri bir sınav tarihi seç."; return; }
+    const a = el("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar" })), download: "sinav-hatirlatma.ics" });
+    document.body.append(a); a.click(); a.remove();
+    not.textContent = "İnen dosyayı aç ve “Takvime ekle” de. Hatırlatmalar 7, 3 ve 1 gün önce saat 17.00'de, sınav günü 07.00'de gelir.";
+  }
+
   function dersler() {
     const parca = [];
+    const kalan = kalanGun();
+    if (kalan !== null) parca.push(el("a", { class: "kart oneri", href: "#/sinav" },
+      el("b", {}, kalan === 0 ? "⏰ Sınav bugün, başarılar!" : `⏰ Sınavına ${kalan} gün kaldı`),
+      el("div", { class: "soluk" }, "Çalışma planını aç")));
     if (!veri.seviyeTesti) parca.push(el("div", { class: "kart oneri" }, el("b", {}, "🎯 Seviye testi (önerilir)"),
       el("p", { class: "soluk" }, "Her konudan iki soru. Sonucuna göre soruların zorluğunu ayarlarım. İstemezsen geçebilirsin."),
       bag("Teste başla", "#/seviye", "ana"),
@@ -267,6 +300,7 @@
     const tarih = el("input", { type: "date", value: s.tarih });
     const kutular = SIRA.map(k => el("input", { type: "checkbox", value: k.id, checked: s.konular.includes(k.id) }));
     const cikti = el("div");
+    const takvimNotu = el("p", { class: "soluk", "aria-live": "polite" });
     function secili() { return kutular.filter(c => c.checked).map(c => c.value); }
     function sakla() { veri.sinav = { tarih: tarih.value, konular: secili() }; kaydet(); }
     function plan() {
@@ -294,6 +328,7 @@
       el("div", { class: "kart" }, el("b", {}, "Sınav tarihi"), tarih, el("h3", {}, "Sınav konuları"),
         SIRA.map((k, i) => [i === 0 || SIRA[i - 1].ders !== k.ders ? el("h3", {}, k.ders) : null, el("label", { class: "sec" }, kutular[i], k.ad)])),
       el("button", { class: "ana", onclick: plan }, "📅 Çalışma planı çıkar"),
+      el("button", { onclick: () => { sakla(); takvimeEkle(takvimNotu); } }, "🔔 Telefonuma hatırlatma kur"), takvimNotu,
       el("button", { onclick: () => { sakla(); if (secili().length) location.hash = "#/deneme"; else plan(); } }, "📝 Açık uçlu deneme çöz"),
       cikti);
     if (s.tarih) plan();
