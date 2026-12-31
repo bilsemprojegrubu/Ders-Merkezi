@@ -41,3 +41,10 @@ svg .kt{fill:#e5e7eb}svg .r0{fill:#a5b4fc}svg .r1{fill:#fcd34d}svg .r2{fill:#86e
 .balon{padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;background:var(--kart);border:1px solid var(--cizgi)}.balon.ben{background:var(--ana);color:#fff;margin-left:15%}
 [hidden]{display:none!important}
 .buyuk{font-size:1.25rem;font-weight:600;text-align:center;padding:30px 14px}.secili{border:2px solid var(--ana)!important}
+nav a{font-size:1.1rem}nav a span{font-size:.65rem}
+#sayac{margin-left:auto;font-weight:700;color:var(--ana);text-decoration:none;font-variant-numeric:tabular-nums}
+.saat{font-size:2.8rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.orta{text-align:center}
+input[type=number]{width:100%;box-sizing:border-box;font:inherit;padding:10px;margin:4px 0 8px;border-radius:10px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi)}
+#alarm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}#alarm .kart{width:100%;max-width:360px;text-align:center}
+.karolar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.karo-alan{display:flex;flex-wrap:wrap;gap:8px;min-height:56px}
+button.karo{width:auto;margin:0;padding:10px 14px}.basamak:disabled{opacity:.5}summary{cursor:pointer}

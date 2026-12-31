@@ -6,6 +6,7 @@
 - Biyoloji · 1. Tema: Yaşam (8 konu): anlatım, "Anlamadım" anlatımı, test, sen anlat
 - Sürekli yenilenen sorular, seviye testi, yanlış tekrarı, yazılı planı, açık uçlu deneme
 - MEB ders kitaplarına linkler
+- İngilizce yolu (seviye testi + basamaklar), Pomodoro, alarm ve kronometre
 - Ezber: kart, yazarak hatırlama ya da eşleştirme (aralıklı tekrar)
 - İlerleme yalnızca kullandığın cihazda saklanır.
 
