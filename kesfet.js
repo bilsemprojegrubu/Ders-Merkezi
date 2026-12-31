@@ -107,7 +107,7 @@
       a.bag("🃏 Eşleştirme kartları", "#/hafiza", "ana"), a.bag("🔢 Mini sudoku", "#/sudoku", "ana"), a.bag("🎶 Sırayı hatırla", "#/sira", "ana"));
   }
   const ES = "mutlu=sevinçli;hızlı=çabuk;yaşlı=ihtiyar;zengin=varlıklı;fakir=yoksul;cevap=yanıt;soru=sual;kelime=sözcük;cümle=tümce;okul=mektep;öğrenci=talebe;doktor=hekim;siyah=kara;beyaz=ak;kırmızı=al;güzel=hoş;misafir=konuk;hediye=armağan;ihtiyaç=gereksinim;hatıra=anı;kalp=yürek;vatan=yurt;savaş=harp;barış=sulh;imkân=olanak;şahit=tanık".split(";").map(x => x.split("="));
-  const BIYO = "Ester bağı=Yağlar;Peptit bağı=Proteinler;Glikozit bağı=Disakkaritler;Fosfodiester bağı=Nükleik asitler;Glikoz=6 karbonlu (heksoz);Riboz=5 karbonlu (pentoz);Nişasta=Bitkide depo;Glikojen=Hayvanda depo;Selüloz=Bitki hücre duvarı;Kitin=Böcek dış iskeleti;Amino asit=Proteinin yapı taşı;Nükleotit=DNA'nın yapı taşı;Timin=Yalnız DNA'da;Urasil=Yalnız RNA'da;Katalaz=H₂O₂ parçalar;Pepsin=Midede çalışır;Biüret=Protein ayıracı;Sudan III=Yağ ayıracı;Kohezyon=Su–su çekimi;Adezyon=Suyun yüzeye tutunması".split(";").map(x => x.split("="));
+  const BIYO = [["Ester bağı", "Yağda gliserol ile yağ asidini bağlar", "Trigliseritte 1 gliserole 3 yağ asidi ester bağıyla bağlanır; bu sırada su açığa çıkar."], ["Peptit bağı", "İki amino asidi bağlar", "Amino asitler peptit bağıyla uzun zincir olur; bu zincirden protein oluşur."], ["Glikozit bağı", "İki şekeri birbirine bağlar", "Örneğin glikoz + fruktoz glikozit bağıyla sükrozu (çay şekeri) yapar."], ["Fosfodiester bağı", "Nükleotitleri zincir yapar", "DNA ve RNA'da nükleotitler bu bağla art arda dizilir."], ["Glikoz", "6 karbonlu şeker (heksoz)", "Hücrelerin ana enerji kaynağıdır. Heks = altı."], ["Riboz", "RNA'daki 5 karbonlu şeker (pentoz)", "Pent = beş. DNA'da ise bir oksijeni eksik olan deoksiriboz bulunur."], ["Nişasta", "Bitkinin yedek besin deposu", "Bitki, fotosentezle yaptığı fazla glikozu birleştirip nişasta olarak kök, yumru ve tohumda saklar. Patates ve buğday bu yüzden nişastalıdır."], ["Glikojen", "Hayvanın yedek besin deposu", "Fazla glikoz karaciğerde ve kaslarda glikojen olarak saklanır; ihtiyaç olunca parçalanıp kullanılır."], ["Selüloz", "Bitki hücre duvarını yapar", "Depo değil, yapı maddesidir. İnsan sindiremez ama lifi bağırsağın çalışmasına yardım eder."], ["Kitin", "Böceğin sert dış iskeletini yapar", "Azot içeren bir polisakkarittir; mantarların hücre duvarında da bulunur."], ["Amino asit", "Proteinin yapı taşı", "Proteinler amino asitlerin dizilmesiyle oluşur."], ["Nükleotit", "DNA ve RNA'nın yapı taşı", "Bir nükleotit: fosfat + 5 karbonlu şeker + azotlu baz."], ["Timin", "DNA'da olup RNA'da olmayan baz", "RNA'da timinin yerine urasil vardır."], ["Urasil", "RNA'da olup DNA'da olmayan baz", "DNA'da urasilin yerine timin vardır."], ["Katalaz", "Hidrojen peroksidi parçalayan enzim", "Zararlı H₂O₂'yi su ve oksijene ayırır."], ["Pepsin", "Midede protein sindiren enzim", "Asidik ortamda iyi çalışır."], ["Biüret", "Protein bulmaya yarayan ayıraç", "Protein varsa renk değişir."], ["Sudan III", "Yağ bulmaya yarayan ayıraç", "Yağ varsa kırmızı-turuncu renk görülür."], ["Kohezyon", "Su moleküllerinin birbirini çekmesi", "Su damlasının yuvarlak durması bundandır."], ["Adezyon", "Suyun başka yüzeye tutunması", "Damlanın cama yapışıp kalması bundandır."]];
   function matematik() {
     const liste = [], cevap = new Set();
     const tam = (x, y) => x + Math.floor(Math.random() * (y - x + 1));
@@ -122,7 +122,9 @@
   function hafiza(tur) {
     if (!TUR[tur]) return a.sayfa("Eşleştirme kartları", "#/oyunlar", a.el("p", { class: "soluk" }, "Kartları çevir, birbirine ait ikiliyi bul."),
       Object.entries(TUR).map(([k, [ad]]) => a.el("button", { class: "ana", onclick: () => hafiza(k) }, ad)));
-    const kartlar = karis(TUR[tur][1]().flatMap(([x, y], i) => [[x, i], [y, i]]));
+    const secilen = TUR[tur][1]();
+    const aciklama = a.el("div", { "aria-live": "polite" });
+    const kartlar = karis(secilen.flatMap(([x, y], i) => [[x, i], [y, i]]));
     const bilgi = a.el("p", { class: "soluk orta", "aria-live": "polite" }, "Birbirine ait iki kartı bul.");
     let acik = [], hamle = 0, bulunan = 0;
     const izgara = a.el("div", { class: "izgara uclu" }, kartlar.map(([yazi, cift]) => {
@@ -131,12 +133,12 @@
         b.textContent = yazi; b.removeAttribute("aria-label"); acik.push([b, cift]);
         if (acik.length < 2) return;
         hamle++;
-        if (acik[0][1] === cift) { acik.forEach(x => x[0].classList.add("dogru")); acik = []; bulunan++; bilgi.textContent = bulunan === 6 ? `Bitti! ${hamle} hamlede. 🎉` : `${hamle} hamle`; }
+        if (acik[0][1] === cift) { acik.forEach(x => x[0].classList.add("dogru")); const e = secilen[cift]; if (e[2]) aciklama.replaceChildren(a.el("div", { class: "kart" }, a.el("b", {}, e[0] + " → " + e[1]), a.el("p", {}, e[2]))); acik = []; bulunan++; bilgi.textContent = bulunan === 6 ? `Bitti! ${hamle} hamlede. 🎉` : `${hamle} hamle`; }
         else setTimeout(() => { acik.forEach(x => { x[0].textContent = "?"; x[0].setAttribute("aria-label", "Kapalı kart"); }); acik = []; bilgi.textContent = `${hamle} hamle`; }, 1400);
       } }, "?");
       return b;
     }));
-    a.sayfa(TUR[tur][0], "#/oyunlar", bilgi, izgara, a.el("button", { onclick: () => hafiza(tur) }, "Yeni oyun"), a.el("button", { onclick: () => hafiza() }, "Başka tür"));
+    a.sayfa(TUR[tur][0], "#/oyunlar", bilgi, izgara, aciklama, a.el("button", { onclick: () => hafiza(tur) }, "Yeni oyun"), a.el("button", { onclick: () => hafiza() }, "Başka tür"));
   }
   function sudoku() {
     // geçerli bir 4x4 çözümden karıştırarak; boşluklar yalnızca tek çözüm kaldığı sürece açılır
