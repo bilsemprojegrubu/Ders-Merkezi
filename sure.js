@@ -39,7 +39,7 @@
     const s = d(), rozet = document.getElementById("sayac");
     if (s.say && !s.say.durdu && kalan() === 0) {
       const ad = s.say.ad; s.say = null; a.kaydet();
-      cal(ad === "Çalışma" ? "Çalışma bitti, mola zamanı!" : ad === "Mola" ? "Mola bitti, derse dön!" : "Süre doldu!");
+      cal(ad === "Çalışma" || ad === "Ders" ? "Çalışma bitti, mola zamanı!" : ad === "Mola" ? "Mola bitti, derse dön!" : "Süre doldu!");
       if (ciz) ciz();
     }
     rozet.hidden = !s.say && !s.krono.bas;
@@ -73,5 +73,9 @@
       a.el("p", { class: "soluk" }, "Alarmın çalması için bu sayfa açık ve ekran uyanık olmalı. Telefon sessizdeyse ses gelmeyebilir."));
   }
 
-  window.SURE = { ana, duraklat, devam, ekle, bitir, basla(dk, ad) { sustur(); baslat(dk, ad); tik(); }, durum: () => d().say ? { ad: d().say.ad, durdu: !!d().say.durdu, kalan: kalan() } : null, calis() { sustur(); baslat(d().calisma, "Çalışma"); tik(); }, baglan(arac) { a = arac; setInterval(tik, 500); tik(); } };
+  window.SURE = { ana,
+    kronoDurum: () => ({ sn: krono(), calisiyor: !!d().krono.bas }),
+    kronoBasDur() { const k = d().krono; if (k.bas) { k.toplam += Date.now() - k.bas; k.bas = null; } else k.bas = Date.now(); a.kaydet(); tik(); if (ciz) ciz(); },
+    kronoSifirla() { d().krono = { bas: null, toplam: 0 }; a.kaydet(); tik(); if (ciz) ciz(); },
+    duraklat, devam, ekle, bitir, basla(dk, ad) { sustur(); baslat(dk, ad); tik(); }, durum: () => d().say ? { ad: d().say.ad, durdu: !!d().say.durdu, kalan: kalan() } : null, calis() { sustur(); baslat(d().calisma, "Çalışma"); tik(); }, baglan(arac) { a = arac; setInterval(tik, 500); tik(); } };
 })();

@@ -106,7 +106,7 @@
       if (!q) {
         const gecti = hata <= 3;
         window.UI.say(a.veri, gecti ? 30 : 5); a.kaydet();
-        if (gecti) { a.veri.ing.gecen[i] = 1; a.veri.ing.acik = Math.max(a.veri.ing.acik, Math.min(i + 1, UNITE.length - 1)); a.kaydet(); }
+        if (gecti) { if (!a.veri.ing.gecen[i]) window.UI.elmas(a.veri, 10); a.veri.ing.gecen[i] = 1; a.veri.ing.acik = Math.max(a.veri.ing.acik, Math.min(i + 1, UNITE.length - 1)); a.kaydet(); }
         return a.sayfa(UNITE[i].ad, "#/ingilizce", a.el("div", { class: "kart" }, a.el("h2", {}, gecti ? "Basamak tamam! 🎉" : "Az kaldı 💪"), a.el("p", {}, `${hata} hata yaptın.` + (gecti ? "" : " En fazla 3 hatayla geçilir."))),
           a.el("button", { class: "ana", onclick: () => ders(a, i) }, "Bir daha çalış"), a.el("button", { onclick: () => ana(a) }, "Yola dön"));
       }

@@ -34,10 +34,57 @@
   const AKTIF = 5; // bir günün seriye sayılması için en az etkinlik
   const hedef = () => a.veri.hedef || 20;
   const sayi = ek => (a.veri.gunluk || {})[gun(ek)] || 0;
-  function seri() {
-    let n = 0, i = sayi(0) >= AKTIF ? 0 : -1;
-    while (sayi(i) >= AKTIF) { n++; i--; }
+  const calisti = i => sayi(i) >= AKTIF;
+  const donmus = i => !!a.veri.donuk?.[gun(i)];
+  // donmuş gün seriyi bozmaz ama sayıya eklenmez
+  function seri(bas) {
+    let n = 0, i = bas ?? (calisti(0) ? 0 : -1);
+    while (calisti(i) || donmus(i)) { if (calisti(i)) n++; i--; }
     return n;
+  }
+  // dünden geriye çalışılmamış günler ve ondan önceki seri
+  function bosluk() {
+    const gunler = [];
+    let i = -1;
+    while (i >= -30 && !calisti(i) && !donmus(i)) { gunler.push(gun(i)); i--; }
+    const onceki = gunler.length && i >= -30 ? seri(i) : 0;
+    return onceki ? { gunler, seri: onceki } : null;
+  }
+  function kese() {
+    const v = a.veri, bedava = !v.bedavaBitti, dondurma = v.dondurma || 0;
+    return { elmas: v.elmas || 0, dondurma, bedava, hak: dondurma + (bedava ? 1 : 0) };
+  }
+  // kaçırılan günleri dondurmayla kapat; yetmiyorsa seri bozulur, yeni serinin bedava hakkı olur
+  function koru() {
+    const b = bosluk();
+    if (!b) return;
+    const v = a.veri, m = kese();
+    if (b.gunler.length > m.hak) { v.bedavaBitti = false; a.kaydet(); return; }
+    let kalan = b.gunler.length;
+    if (m.bedava) { v.bedavaBitti = true; kalan--; }
+    v.dondurma = m.dondurma - kalan;
+    v.donuk = v.donuk || {};
+    b.gunler.forEach(g => { v.donuk[g] = 1; });
+    a.kaydet();
+    bildir("❄️ Serin donduruldu, bozulmadı!");
+  }
+  const kirik = () => { const b = bosluk(); return b && b.gunler.length <= 3 ? b : null; };
+  function harca(n) {
+    if ((a.veri.elmas || 0) < n) return false;
+    a.veri.elmas -= n; a.kaydet();
+    return true;
+  }
+  function onar(fiyat) {
+    const b = kirik();
+    if (!b || !harca(fiyat)) return false;
+    a.veri.donuk = a.veri.donuk || {};
+    b.gunler.forEach(g => { a.veri.donuk[g] = 1; });
+    a.kaydet();
+    return true;
+  }
+  function elmas(veri, n) {
+    veri.elmas = (veri.elmas || 0) + n;
+    bildir(`🔸 +${n} elmas`);
   }
   function bildir(yazi) {
     const k = a.el("div", { class: "tost", role: "status" }, yazi);
@@ -50,7 +97,7 @@
     veri.gunluk = veri.gunluk || {};
     const bugun = gun(), once = veri.gunluk[bugun] || 0, eskiPuan = veri.puan || 0;
     veri.gunluk[bugun] = once + 1; veri.puan = eskiPuan + puan;
-    if (once + 1 === (veri.hedef || 20)) bildir("🎉 Günlük hedef tamam! Harikasın.");
+    if (once + 1 === (veri.hedef || 20) && veri.hedefOdul !== bugun) { veri.hedefOdul = bugun; bildir("🎉 Günlük hedef tamam! Harikasın."); elmas(veri, 5); }
     else if (once + 1 === AKTIF) bildir("🔥 Bugünkü seri cepte!");
     else if (Math.floor(veri.puan / 200) > Math.floor(eskiPuan / 200)) bildir(`⭐ Seviye atladın: ${Math.floor(veri.puan / 200) + 1}`);
   }
@@ -61,6 +108,7 @@
     veri.anlatGun[id] = gun(); veri.anlatSayi = (veri.anlatSayi || 0) + 1;
     veri.puan = (veri.puan || 0) + 50;
     bildir("🗣️ Anlattın: +50 puan");
+    elmas(veri, 10);
   }
   function mesaj() {
     const n = sayi(0), s = seri(), kalan = hedef() - n;
@@ -72,9 +120,9 @@
   const cubuk = oran => a.el("div", { class: "hedefcubuk" }, a.el("i", { style: `width:${Math.min(100, oran * 100)}%` }));
   function ozet() {
     const saat = new Date().getHours(), puan = a.veri.puan || 0;
-    const kutu = (deger, ad) => a.el("div", {}, a.el("b", {}, String(deger)), a.el("span", {}, ad));
+    const kutu = (deger, ad) => a.el("div", {}, a.el("b", {}, deger), a.el("span", {}, ad));
     return a.el("a", { class: "vitrin", href: "#/hedef" }, a.el("h2", {}, (saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar") + " 👋"),
-      a.el("div", { class: "sayilar" }, kutu("🔥 " + seri(), "gün seri"), kutu("⭐ " + puan, "puan"), kutu(Math.floor(puan / 200) + 1, "seviye")),
+      a.el("div", { class: "sayilar" }, kutu("🔥 " + seri(), "gün seri"), kutu("⭐ " + puan, "puan"), kutu([a.el("span", { class: "elmas" }), " " + (a.veri.elmas || 0)], "elmas")),
       a.el("p", {}, mesaj()), cubuk(sayi(0) / hedef()), a.el("small", {}, `Bugün ${sayi(0)} / ${hedef()} · Rozetlerim ›`));
   }
 
@@ -107,14 +155,14 @@
       ["📘", "5 konu", "5 konuda “Anladım” de", konu, 5], ["📚", "20 konu", "20 konuda “Anladım” de", konu, 20], ["🗽", "İngilizce", "3 basamak geç", ing, 3], ["⭐", "1000 puan", "1000 puan topla", v.puan || 0, 1000]];
     // rozet bir kez kazanılınca seri bozulsa da kalır
     v.rozet = v.rozet || {};
-    ROZET.forEach(r => { if (r[3] >= r[4]) v.rozet[r[1]] = 1; });
+    ROZET.forEach(r => { if (r[3] >= r[4] && !v.rozet[r[1]]) { v.rozet[r[1]] = 1; elmas(v, 10); } });
     a.kaydet();
-    const hafta = [-6, -5, -4, -3, -2, -1, 0].map(i => { const d = new Date(); d.setDate(d.getDate() + i); return [["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"][d.getDay()], sayi(i)]; });
+    const hafta = [-6, -5, -4, -3, -2, -1, 0].map(i => { const d = new Date(); d.setDate(d.getDate() + i); return [["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"][d.getDay()], sayi(i), gun(i)]; });
     const saatAlani = a.el("input", { type: "time", value: v.hatirlatSaat || "19:00", onchange: e => { v.hatirlatSaat = e.target.value || "19:00"; a.kaydet(); hedefim(); } });
     const saat = v.hatirlatSaat || "19:00";
     a.sayfa("Hedefim ve rozetlerim", "#/", ozet(),
       a.el("h3", {}, "Bu hafta"),
-      a.el("div", { class: "kart hafta" }, hafta.map(([ad, n]) => a.el("div", {}, a.el("span", {}, n >= AKTIF ? "🔥" : "▫️"), a.el("b", {}, String(n)), a.el("small", {}, ad)))),
+      a.el("div", { class: "kart hafta" }, hafta.map(([ad, n, gunAdi]) => a.el("div", {}, a.el("span", {}, n >= AKTIF ? "🔥" : v.donuk?.[gunAdi] ? "❄️" : "▫️"), a.el("b", {}, String(n)), a.el("small", {}, ad)))),
       a.el("h3", {}, "Günlük hedefim"),
       a.el("div", { class: "karolar" }, [[10, "Rahat"], [20, "Normal"], [30, "Ciddi"], [50, "Çılgın"]].map(([n, ad]) => a.el("button", { class: "hap", "aria-pressed": String(hedef() === n), onclick: () => { v.hedef = n; a.kaydet(); hedefim(); } }, `${ad} · ${n}`))),
       a.el("h3", {}, "🔔 Her gün hatırlat"),
@@ -139,7 +187,7 @@
     const perde = a.el("div", { id: "perde", hidden: true, onclick: kapat });
     const cekmece = a.el("aside", { id: "cekmece", "aria-label": "Menü" },
       a.el("div", { class: "marka" }, a.el("img", { src: "ikon/192.png", alt: "" }), a.el("b", {}, "Ders Merkezi")),
-      bag("🏠 Ana ekran", "#/"), bag("🏆 Hedefim ve rozetlerim", "#/hedef"), bag("📚 Dersler", "#/dersler"),
+      bag("🏠 Ana ekran", "#/"), bag("👤 Profil ve arkadaşlar", "#/profil"), bag("🏆 Hedefim ve rozetlerim", "#/hedef"), bag("📚 Dersler", "#/dersler"),
       a.el("details", {}, a.el("summary", {}, "📖 Ders seç"), a.DERSLER.map(d => bag(`${DERS[d.id]?.[0] || "📘"} ${d.ad}`, "#/ders/" + d.id))),
       bag("🔁 Tekrar", "#/tekrar"), bag("📝 Sınav ve deneme", "#/sinav"), bag("🧠 Ezber", "#/ezber"), bag("🗽 İngilizce yolu", "#/ingilizce"), bag("⏱️ Süre", "#/sure"),
       a.el("hr"), bag("🎹 Piyano", "#/piyano"), bag("🎨 Resim", "#/resim"), bag("🧩 Zekâ oyunları", "#/oyunlar"), bag("🫧 Rahatla", "#/rahatla"), bag("📕 Ders kitapları", "#/kitaplar"),
@@ -156,5 +204,5 @@
     window.addEventListener("hashchange", kapat);
   }
 
-  window.UI = { baglan(arac) { a = arac; menu(); }, say, anlatim, ozet, hedefim, DERS, odakta: () => !!ayar.odak };
+  window.UI = { baglan(arac) { a = arac; menu(); koru(); document.addEventListener("visibilitychange", () => { if (!document.hidden) koru(); }); }, say, anlatim, ozet, hedefim, DERS, seri: () => seri(), kese, kirik, harca, onar, elmas, odakta: () => !!ayar.odak };
 })();

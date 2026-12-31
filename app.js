@@ -206,7 +206,7 @@
       el("div", { class: "ikili" }, el("button", { onclick: e => { window.SURE.calis(); e.target.textContent = "⏳ Süre başladı"; e.target.disabled = true; } }, "⏱️ Ders süresi başlat"), bag("⏱️ Süreli soru", "#/sureli/" + k.id)),
       el("div", { class: "kart", html: k.anlatim }),
       el("h3", {}, "Konuyu anladın mı?"),
-      el("button", { class: "ana", onclick: () => { veri.okundu = veri.okundu || {}; veri.okundu[k.id] = 1; kaydet(); tamam.hidden = false; tamam.scrollIntoView({ behavior: "smooth" }); } }, "👍 Anladım"),
+      el("button", { class: "ana", onclick: () => { veri.okundu = veri.okundu || {}; if (!veri.okundu[k.id]) window.UI.elmas(veri, 5); veri.okundu[k.id] = 1; kaydet(); tamam.hidden = false; tamam.scrollIntoView({ behavior: "smooth" }); } }, "👍 Anladım"),
       bag("🤔 Anlamadım", "#/anlamadim/" + k.id),
       tamam);
   }
@@ -289,6 +289,7 @@
     function sor() {
       if (no >= toplam || sureBitti) {
         clearInterval(sayac);
+        if (no >= 5 && dogruSayisi >= no * 0.7) { window.UI.elmas(veri, 3); kaydet(); }
         return sayfa(baslik, geri, el("div", { class: "kart" }, el("h2", {}, `${dogruSayisi} / ${toplam} doğru`), sureBitti ? el("p", { class: "kotu" }, "Süre doldu.") : null,
           el("p", {}, dogruSayisi / toplam >= 0.8 ? "Anlamışsın, harika! 👏" : "Biraz daha tekrar lazım. Yanlışların “Tekrar” bölümünde.")),
           konuId && dogruSayisi / toplam < 0.8 ? bag("🤔 Anlamadığım yeri anlat", "#/anlamadim/" + konuId) : null,
@@ -486,6 +487,8 @@
     if (yol === "ingilizce") return window.INGILIZCE.ana(arac);
     if (yol === "sure") return window.SURE.ana();
     if (yol === "hedef") return window.UI.hedefim();
+    if (yol === "profil") return window.PROFIL.ana();
+    if (yol === "arkadas") return window.PROFIL.davet(id);
     if (yol === "dersler") return dersler();
     if (Object.hasOwn(window.KESFET.sayfalar, yol || "")) return window.KESFET.sayfalar[yol]();
     if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);
@@ -509,7 +512,8 @@
   window.UI.baglan(Object.assign({ DERSLER }, arac));
   window.addEventListener("hashchange", yonlendir);
   window.SURE.baglan(arac);
-  window.FLAMINGO.baglan(arac);
+  window.SAAT.baglan(arac);
+  window.PROFIL.baglan(arac);
   window.KESFET.baglan(arac);
   yonlendir();
 })();

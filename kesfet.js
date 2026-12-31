@@ -219,7 +219,7 @@
       a.el("h2", {}, "Bugün ne yapalım?"),
       a.el("div", { class: "izgara iki" },
         karo("📚", "Dersler", "#/dersler"), karo("🧠", "Ezber", "#/ezber"), karo("🗽", "İngilizce", "#/ingilizce"), karo("🧩", "Zekâ oyunları", "#/oyunlar"),
-        karo("🎹", "Piyano", "#/piyano"), karo("🎨", "Resim", "#/resim"), karo("🫧", "Rahatla", "#/rahatla"), karo("⏱️", "Süre", "#/sure")),
+        karo("🎹", "Piyano", "#/piyano"), karo("🎨", "Resim", "#/resim"), karo("🫧", "Rahatla", "#/rahatla"), karo("⏱️", "Süre", "#/sure"), karo("👤", "Profil", "#/profil")),
       a.el("button", { onclick: () => indir(not) }, "📲 Uygulama olarak indir"), not);
   }
 

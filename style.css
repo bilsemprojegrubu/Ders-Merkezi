@@ -113,11 +113,20 @@ a.vitrin{display:block;color:#fff;text-decoration:none}.vitrin p{margin:12px 0 6
 .rozet.kazanildi{opacity:1;border:2px solid var(--ana)}.rozet.kazanildi span{filter:none}
 input[type=time]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
 a.dugme.ana{color:#fff}
-#flamingo{position:fixed;z-index:7;width:60px;height:60px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;background:#ffe4ec;border:2px solid #ec4899;box-shadow:0 6px 16px rgba(124,45,18,.3);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-html[data-tema=turuncu] #flamingo{box-shadow:0 6px 16px rgba(124,45,18,.3)}
-.flyazi{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#9a3412;color:#fff;border-radius:10px;padding:1px 7px;font-size:.75rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-#flpano{position:fixed;z-index:7;right:12px;bottom:90px;width:min(280px,calc(100vw - 24px));margin:0;box-shadow:0 12px 34px rgba(0,0,0,.28)}
-#flpano[hidden]{display:none}.panobas{display:flex;justify-content:space-between;align-items:center}.panobas button{width:auto;margin:0;padding:4px 10px}#flpano .ikili button{margin:4px 0}
 #yenisurum{max-width:600px;margin:6px auto}
-/* süre artık flamingoda görünüyor; başlık sıkışmasın */
+/* süre artık saat düğmesinde görünüyor; başlık sıkışmasın */
 header #sayac{display:none}
+.elmas{display:inline-block;width:.75em;height:1.05em;margin:0 .1em;vertical-align:-.15em;background:linear-gradient(160deg,#fed7aa,#fb923c 40%,#c2410c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.vitrin .elmas{background:linear-gradient(160deg,#fff,#fdba74 45%,#fb923c)}
+.buyukavatar{font-size:4rem;line-height:1.2}.sayilar.dortlu{grid-template-columns:repeat(4,1fr)}.sayilar.dortlu b{font-size:1.1rem}
+button.avatar{margin:0;min-width:0}button.avatar span{font-size:2rem;display:block}button.avatar[aria-pressed=true]{border:3px solid var(--ana)}
+.sira{display:grid;grid-template-columns:20px 28px 1fr auto auto 30px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--cizgi);font-size:.9rem}.sira.benim{font-weight:700}.sira div{min-width:0;overflow-wrap:anywhere}
+button.sil{margin:0;padding:2px;min-height:0;width:30px}
+#saatdugme{position:fixed;z-index:7;width:52px;height:52px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:1.7rem;line-height:1;display:flex;align-items:center;justify-content:center;background:var(--kart);border:2px solid var(--ana);box-shadow:0 6px 16px rgba(124,45,18,.3);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.plyazi{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#9a3412;color:#fff;border-radius:10px;padding:1px 7px;font-size:.72rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#saatpano{position:fixed;z-index:8;width:230px;margin:0;padding:10px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+#saatpano[hidden]{display:none}#saatpano button{margin:4px 0;padding:8px 10px;font-size:.92rem}#saatpano .panobas button{width:auto;margin:0;padding:2px 10px}
+.panobas{gap:8px}.panobas b{flex:1}
+.plsaat{font-size:2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.ayarla{display:flex;align-items:center;justify-content:space-between;gap:3px}#saatpano .ayarla button{width:auto;padding:6px 7px;font-size:.85rem}.ayarla b{font-size:1.1rem;white-space:nowrap}
+.panobas{display:flex;align-items:center;justify-content:space-between}button.avatar small{display:block;min-height:1.3em}
