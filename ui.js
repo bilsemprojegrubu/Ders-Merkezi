@@ -84,10 +84,10 @@
   }
   function elmas(veri, n) {
     veri.elmas = (veri.elmas || 0) + n;
-    bildir(`🔸 +${n} elmas`);
+    bildir([`+${n} `, a.el("span", { class: "elmas", role: "img", "aria-label": "elmas" })]);
   }
   function bildir(yazi) {
-    const k = a.el("div", { class: "tost", role: "status" }, yazi);
+    const k = a.el("div", { class: "tost", role: "status" }, ...[].concat(yazi));
     let yig = document.getElementById("tostlar");
     if (!yig) { yig = a.el("div", { id: "tostlar" }); document.body.append(yig); }
     yig.append(k); setTimeout(() => k.remove(), 3200);
@@ -189,7 +189,7 @@
       a.el("div", { class: "marka" }, a.el("img", { src: "ikon/192.png", alt: "" }), a.el("b", {}, "Ders Merkezi")),
       bag("🏠 Ana ekran", "#/"), bag("👤 Profil ve arkadaşlar", "#/profil"), bag("🏆 Hedefim ve rozetlerim", "#/hedef"), bag("📚 Dersler", "#/dersler"),
       a.el("details", {}, a.el("summary", {}, "📖 Ders seç"), a.DERSLER.map(d => bag(`${DERS[d.id]?.[0] || "📘"} ${d.ad}`, "#/ders/" + d.id))),
-      bag("🔁 Tekrar", "#/tekrar"), bag("📝 Sınav ve deneme", "#/sinav"), bag("🧠 Ezber", "#/ezber"), bag("🗽 İngilizce yolu", "#/ingilizce"), bag("⏱️ Süre", "#/sure"),
+      bag("📸 Sorularım", "#/sorularim"), bag("🔁 Tekrar", "#/tekrar"), bag("📝 Sınav ve deneme", "#/sinav"), bag("🧠 Ezber", "#/ezber"), bag("🗽 İngilizce yolu", "#/ingilizce"), bag("⏱️ Süre", "#/sure"),
       a.el("hr"), bag("🎹 Piyano", "#/piyano"), bag("🎨 Resim", "#/resim"), bag("🧩 Zekâ oyunları", "#/oyunlar"), bag("🫧 Rahatla", "#/rahatla"), bag("📕 Ders kitapları", "#/kitaplar"),
       a.el("hr"), a.el("p", { class: "soluk" }, "Görünüm"), secenekler([["acik", "☀️ Açık"], ["koyu", "🌙 Gece"], ["oto", "Otomatik"]], "mod"),
       a.el("p", { class: "soluk" }, "Tema rengi"), secenekler(Object.entries(TEMA).map(([k, [ad, renk]]) => [k, ad, renk]), "tema"));

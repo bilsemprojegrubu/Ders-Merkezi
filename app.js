@@ -317,6 +317,7 @@
         } }, "Benim cevabım da doğruydu") : null;
         sonuc.replaceChildren(kutu, ...[duzelt].filter(Boolean),
           el("button", { class: "ana", onclick: sor }, no >= toplam ? "Sonucu gör" : "Sıradaki soru"),
+          el("button", { onclick: e => { window.SORULAR.kaydetSoru(q, q.secenekler?.[0] || q.cevaplar?.[0] || "").then(() => { e.target.textContent = "⭐ Sorularım’a kaydedildi"; e.target.disabled = true; }); } }, "⭐ Soruyu kaydet"),
           el("button", { onclick: e => { veri.hatali[q.id] = 1; delete veri.yanlis[q.id]; kaydet(); e.target.textContent = "Kaydedildi, bu soru bir daha gelmeyecek"; e.target.disabled = true; } }, "Bu soru hatalı"));
       }
 
@@ -488,6 +489,7 @@
     if (yol === "sure") return window.SURE.ana();
     if (yol === "hedef") return window.UI.hedefim();
     if (yol === "profil") return window.PROFIL.ana();
+    if (yol === "sorularim") return window.SORULAR.ana();
     if (yol === "arkadas") return window.PROFIL.davet(id);
     if (yol === "dersler") return dersler();
     if (Object.hasOwn(window.KESFET.sayfalar, yol || "")) return window.KESFET.sayfalar[yol]();
@@ -514,6 +516,7 @@
   window.SURE.baglan(arac);
   window.SAAT.baglan(arac);
   window.PROFIL.baglan(arac);
+  window.SORULAR.baglan(arac);
   window.KESFET.baglan(arac);
   yonlendir();
 })();

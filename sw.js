@@ -1,9 +1,9 @@
 // Önce internet (güncellemeler hemen gelsin), internet yoksa son kaydedilen kopya.
-const AD = "dersmerkezi-2";
+const AD = "dersmerkezi-3";
 self.addEventListener("install", e => {
   e.waitUntil(fetch("index.html", { cache: "no-cache" }).then(r => r.text()).then(html => {
     const dosyalar = [...html.matchAll(/(?:src|href)="([\w\-./]+\.(?:js|css|png|webmanifest))"/g)].map(m => m[1]);
-    return caches.open(AD).then(c => c.addAll(["./", "index.html", ...new Set(dosyalar)]));
+    return caches.open(AD).then(c => c.addAll(["./", "index.html", "ikon/elmas.svg", ...new Set(dosyalar)]));
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== AD).map(x => caches.delete(x)))).then(() => self.clients.claim())));
