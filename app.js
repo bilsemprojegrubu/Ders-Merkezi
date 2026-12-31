@@ -26,7 +26,7 @@
   try { veri = Object.assign(veri, JSON.parse(localStorage.getItem(ANAHTAR) || "{}")); } catch (e) { /* kayıt yoksa boş başla */ }
   function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(veri)); } catch (e) { /* depolama kapalı */ } }
   function kayit(id) { return veri.konu[id] || (veri.konu[id] = { son: [] }); }
-  function sonucEkle(id, puan) { const k = kayit(id); k.son.push(puan); k.son = k.son.slice(-12); kaydet(); }
+  function sonucEkle(id, puan) { window.UI.say(veri); const k = kayit(id); k.son.push(puan); k.son = k.son.slice(-12); kaydet(); }
   function basari(id) { const s = (veri.konu[id] || {}).son; return s && s.length ? s.reduce((a, b) => a + b, 0) / s.length : null; }
   function durum(id) {
     const b = basari(id);
@@ -112,9 +112,12 @@
 
   function anaEkran() {
     const kalan = kalanGun();
-    window.KESFET.ana(kalan === null ? null : el("a", { class: "kart oneri", href: "#/sinav" },
+    if (window.UI?.odakta()) return sayfa("Odak modu", null,
+      el("div", { class: "kart orta" }, el("h2", {}, "🎯 Sadece ders"), el("p", { class: "soluk" }, "Oyunlar ve menü gizli. Süre yukarıda sayıyor. Bitince “Odaktan çık”a bas.")),
+      bag("📚 Ders çalış", "#/dersler", "ana"), bag("🔁 Tekrar et", "#/tekrar"), bag("🧠 Ezber", "#/ezber"), bag("📝 Sınava hazırlan", "#/sinav"));
+    window.KESFET.ana([window.UI.ozet(), kalan === null ? null : el("a", { class: "kart oneri", href: "#/sinav" },
       el("b", {}, kalan === 0 ? "⏰ Sınav bugün, başarılar!" : `⏰ Sınavına ${kalan} gün kaldı`),
-      el("div", { class: "soluk" }, "Çalışma planını aç")));
+      el("div", { class: "soluk" }, "Çalışma planını aç"))]);
   }
 
   function dersler() {
@@ -126,8 +129,11 @@
     parca.push(el("h2", {}, "Dersler"));
     (window.KITAPLAR || []).forEach(x => {
       const d = DERSLER.find(y => y.ad === x.ders);
-      parca.push(d ? el("a", { class: "kart", href: "#/ders/" + d.id }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Anlatım, test ve deneme hazır"))
-        : el("div", { class: "kart pasif" }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Konular yakında · kitabı aşağıdaki Ders kitapları düğmesinde")));
+      if (!d) return;
+      const konular = d.uniteler.flatMap(u => u.konular), biten = konular.filter(k => veri.okundu?.[k.id]).length;
+      const [simge, renk] = window.UI.DERS[d.id] || ["📘", "#4f46e5"];
+      parca.push(el("a", { class: "kart derskarti", href: "#/ders/" + d.id, style: "--renk:" + renk }, el("span", {}, simge),
+        el("div", {}, el("b", {}, x.ders), el("div", { class: "soluk" }, `${biten} / ${konular.length} konu tamam`), el("div", { class: "cubuk" }, el("i", { style: `width:${biten / konular.length * 100}%` })))));
     });
     parca.push(bag("📕 Ders kitapları", "#/kitaplar"), bag("🎯 Seviye testi", "#/seviye"), YZ_ACIK ? bag("⚙️ Yapay zekâ ayarı", "#/ayar") : null);
     sayfa("Dersler", "#/", parca);
@@ -140,6 +146,7 @@
       u.konular.forEach(k => parca.push(el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ad), el("div", { class: "soluk" }, durum(k.id)))));
     });
     parca.push(el("p", { class: "soluk" }, "Metinler MEB kitabına dayanarak yazıldı; bir şey kitapla çelişirse kitaba ve öğretmenine güven."));
+    parca.unshift(bag("⏱️ Süreli ders sınavı", "#/sureli/" + d.id, "ana"));
     sayfa(d.ad, "#/dersler", parca);
   }
 
@@ -191,10 +198,12 @@
     const tamam = el("div", { class: "kart oneri", hidden: true },
       el("h2", {}, "Harika, tamam! 👏"), el("p", {}, "Anladıysan şimdi soru çözmeye geçebilirsin."),
       bag("✏️ Soru çözmeye git", "#/test/" + k.id, "ana"),
+      bag("⏱️ Süreli soru çöz", "#/sureli/" + k.id),
       sonraki && sonraki.ders === k.ders ? bag("➡️ Sonraki konu: " + sonraki.ad, "#/konu/" + sonraki.id) : null,
       bag("🗣️ Sen anlat", "#/anlat/" + k.id));
     sayfa(k.ad, "#/ders/" + DERSLER.find(d => d.ad === k.ders).id,
       el("p", { class: "soluk" }, `${k.ders} · ${k.unite} · Kitap s. ${k.sayfa}`),
+      el("div", { class: "ikili" }, el("button", { onclick: e => { window.SURE.calis(); e.target.textContent = "⏳ Süre başladı"; e.target.disabled = true; } }, "⏱️ Ders süresi başlat"), bag("⏱️ Süreli soru", "#/sureli/" + k.id)),
       el("div", { class: "kart", html: k.anlatim }),
       el("h3", {}, "Konuyu anladın mı?"),
       el("button", { class: "ana", onclick: () => { veri.okundu = veri.okundu || {}; veri.okundu[k.id] = 1; kaydet(); tamam.hidden = false; tamam.scrollIntoView({ behavior: "smooth" }); } }, "👍 Anladım"),
@@ -261,7 +270,7 @@
   }
 
   // Test: doğru yapınca zorlaşır, yanlışta kolaylaşır; önce yanlış yaptıkların gelir.
-  function test(baslik, havuz, geri, adet, konuId) {
+  function test(baslik, havuz, geri, adet, konuId, sureSn) {
     havuz = havuz.filter(q => !veri.hatali[q.id]);
     const toplam = Math.min(adet, havuz.length);
     const sorulan = new Set();
@@ -273,9 +282,14 @@
       const puan = q => Math.abs(q.z - seviye) * 2 + (veri.gorulen.includes(q.id) ? 5 : 0) - (veri.yanlis[q.id] ? 1 : 0);
       return kalan.sort((a, b) => puan(a) - puan(b))[0];
     }
+    const bitisAni = sureSn ? Date.now() + sureSn * 1000 : 0;
+    const saat = sureSn ? el("div", { class: "kalansure", role: "timer" }) : null;
+    let sureBitti = false, sayac = null;
+    const yaz = () => { const sn = Math.max(0, Math.ceil((bitisAni - Date.now()) / 1000)); saat.textContent = `⏳ ${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, "0")}`; return sn; };
     function sor() {
-      if (no >= toplam) {
-        return sayfa(baslik, geri, el("div", { class: "kart" }, el("h2", {}, `${dogruSayisi} / ${toplam} doğru`),
+      if (no >= toplam || sureBitti) {
+        clearInterval(sayac);
+        return sayfa(baslik, geri, el("div", { class: "kart" }, el("h2", {}, `${dogruSayisi} / ${toplam} doğru`), sureBitti ? el("p", { class: "kotu" }, "Süre doldu.") : null,
           el("p", {}, dogruSayisi / toplam >= 0.8 ? "Anlamışsın, harika! 👏" : "Biraz daha tekrar lazım. Yanlışların “Tekrar” bölümünde.")),
           konuId && dogruSayisi / toplam < 0.8 ? bag("🤔 Anlamadığım yeri anlat", "#/anlamadim/" + konuId) : null,
           konuId ? el("button", { class: "ana", onclick: () => yonlendir() }, "🔁 Devam et: yeni sorular") : null,
@@ -315,11 +329,21 @@
       } else {
         alan.append(kisaForm(q, bitir));
       }
-      sayfa(baslik, geri,
+      sayfa(baslik, geri, saat,
         el("p", { class: "soluk" }, `Soru ${no} / ${toplam} · ${["", "Kolay", "Orta", "Zor"][q.z]}`),
         el("div", { class: "kart" }, el("b", {}, q.s)), alan, sonuc);
     }
+    if (saat) yaz();
     sor();
+    if (saat) sayac = setInterval(() => {
+      if (!saat.isConnected) return clearInterval(sayac);
+      if (yaz() === 0) { sureBitti = true; sor(); }
+    }, 500);
+  }
+
+  function sureli(hedef, ad, havuz, geri, konuId) {
+    sayfa("Süreli sorular", geri, el("p", { class: "soluk" }, ad + " · Süre dolunca test biter."),
+      [[10, 5], [10, 10], [20, 15], [20, 30]].map(([n, dk]) => el("button", { class: "secenek", onclick: () => test(ad, havuz(), geri, n, konuId, dk * 60) }, `${n} soru · ${dk} dakika`)));
   }
 
   function anlat(k) {
@@ -449,7 +473,7 @@
     const k = KONU[id];
     document.querySelectorAll("nav a").forEach(a => {
       const h = a.getAttribute("href");
-      const sekme = { dersler: "#/dersler", ders: "#/dersler", konu: "#/dersler", test: "#/dersler", anlat: "#/dersler", anlamadim: "#/dersler", kontrol: "#/dersler", seviye: "#/dersler", kitaplar: "#/dersler", sure: "#/sure", tazele: "#/tekrar", tekrar: "#/tekrar", yanlislar: "#/tekrar", sinav: "#/sinav", deneme: "#/sinav", }[yol] || "#/";
+      const sekme = { sureli: "#/dersler", dersler: "#/dersler", ders: "#/dersler", konu: "#/dersler", test: "#/dersler", anlat: "#/dersler", anlamadim: "#/dersler", kontrol: "#/dersler", seviye: "#/dersler", kitaplar: "#/dersler", sure: "#/sure", tazele: "#/tekrar", tekrar: "#/tekrar", yanlislar: "#/tekrar", sinav: "#/sinav", deneme: "#/sinav", }[yol] || "#/";
       a.classList.toggle("acik", h === sekme);
     });
     if (yol === "konu" && k) return konu(k);
@@ -465,6 +489,8 @@
     if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);
     const d = DERSLER.find(x => x.id === id);
     if (yol === "ders" && d) return ders(d);
+    if (yol === "sureli" && k) return sureli(id, k.ad, () => k.sorular.concat(window.soruUret(k.id, 30)), "#/konu/" + k.id, k.id);
+    if (yol === "sureli" && d) return sureli(id, d.ad, () => d.uniteler.flatMap(u => u.konular).flatMap(x => x.sorular), "#/ders/" + d.id);
     if (yol === "kitaplar") return kitaplar();
     if (yol === "seviye") return d ? seviyeTesti(d) : seviyeSec();
     if (YZ_ACIK && yol === "sohbet") return window.YZ.sohbet(arac, k);
@@ -478,6 +504,7 @@
   }
   // yapay zekâ dosyasının kullandığı parçalar
   const arac = { el, sayfa, bag, veri, kaydet, KONU, SIRA, sonucEkle, test, ekran };
+  window.UI.baglan(Object.assign({ DERSLER }, arac));
   window.addEventListener("hashchange", yonlendir);
   window.SURE.baglan(arac);
   window.KESFET.baglan(arac);

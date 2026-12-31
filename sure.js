@@ -68,5 +68,5 @@
       a.el("p", { class: "soluk" }, "Alarmın çalması için bu sayfa açık ve ekran uyanık olmalı. Telefon sessizdeyse ses gelmeyebilir."));
   }
 
-  window.SURE = { ana, baglan(arac) { a = arac; setInterval(tik, 500); tik(); } };
+  window.SURE = { ana, calis() { sustur(); baslat(d().calisma, "Çalışma"); tik(); }, baglan(arac) { a = arac; setInterval(tik, 500); tik(); } };
 })();

@@ -104,24 +104,39 @@
   // ---- zekâ oyunları ----
   function oyunlar() {
     a.sayfa("Zekâ oyunları", "#/",
-      a.bag("🃏 Hafıza kartları", "#/hafiza", "ana"), a.bag("🔢 Mini sudoku", "#/sudoku", "ana"), a.bag("🎶 Sırayı hatırla", "#/sira", "ana"));
+      a.bag("🃏 Eşleştirme kartları", "#/hafiza", "ana"), a.bag("🔢 Mini sudoku", "#/sudoku", "ana"), a.bag("🎶 Sırayı hatırla", "#/sira", "ana"));
   }
-  function hafiza() {
-    const resimler = karis(["🍎", "🚀", "🐢", "🎸", "⚽", "🌙", "🦋", "🍉"].flatMap(x => [x, x]));
-    const bilgi = a.el("p", { class: "soluk orta" }, "Aynı olan iki kartı bul.");
+  const ES = "mutlu=sevinçli;hızlı=çabuk;yaşlı=ihtiyar;zengin=varlıklı;fakir=yoksul;cevap=yanıt;soru=sual;kelime=sözcük;cümle=tümce;okul=mektep;öğrenci=talebe;doktor=hekim;siyah=kara;beyaz=ak;kırmızı=al;güzel=hoş;misafir=konuk;hediye=armağan;ihtiyaç=gereksinim;hatıra=anı;kalp=yürek;vatan=yurt;savaş=harp;barış=sulh;imkân=olanak;şahit=tanık".split(";").map(x => x.split("="));
+  const BIYO = "Ester bağı=Yağlar;Peptit bağı=Proteinler;Glikozit bağı=Disakkaritler;Fosfodiester bağı=Nükleik asitler;Glikoz=6 karbonlu (heksoz);Riboz=5 karbonlu (pentoz);Nişasta=Bitkide depo;Glikojen=Hayvanda depo;Selüloz=Bitki hücre duvarı;Kitin=Böcek dış iskeleti;Amino asit=Proteinin yapı taşı;Nükleotit=DNA'nın yapı taşı;Timin=Yalnız DNA'da;Urasil=Yalnız RNA'da;Katalaz=H₂O₂ parçalar;Pepsin=Midede çalışır;Biüret=Protein ayıracı;Sudan III=Yağ ayıracı;Kohezyon=Su–su çekimi;Adezyon=Suyun yüzeye tutunması".split(";").map(x => x.split("="));
+  function matematik() {
+    const liste = [], cevap = new Set();
+    const tam = (x, y) => x + Math.floor(Math.random() * (y - x + 1));
+    while (liste.length < 6) {
+      const tur = tam(0, 3), n = tam(2, 12), m = tam(2, 9);
+      const c = tur === 0 ? [`${n} × ${m}`, n * m] : tur === 1 ? [`${n}²`, n * n] : tur === 2 ? [`√${n * n}`, n] : [`2${"⁰¹²³⁴⁵⁶⁷⁸⁹"[m]}`, 2 ** m];
+      if (!cevap.has(c[1])) { cevap.add(c[1]); liste.push([c[0], String(c[1])]); }
+    }
+    return liste;
+  }
+  const TUR = { mat: ["➗ Matematik", matematik], es: ["📝 Eş anlamlı kelimeler", () => karis(ES).slice(0, 6)], bio: ["🧬 Biyoloji", () => karis(BIYO).slice(0, 6)] };
+  function hafiza(tur) {
+    if (!TUR[tur]) return a.sayfa("Eşleştirme kartları", "#/oyunlar", a.el("p", { class: "soluk" }, "Kartları çevir, birbirine ait ikiliyi bul."),
+      Object.entries(TUR).map(([k, [ad]]) => a.el("button", { class: "ana", onclick: () => hafiza(k) }, ad)));
+    const kartlar = karis(TUR[tur][1]().flatMap(([x, y], i) => [[x, i], [y, i]]));
+    const bilgi = a.el("p", { class: "soluk orta", "aria-live": "polite" }, "Birbirine ait iki kartı bul.");
     let acik = [], hamle = 0, bulunan = 0;
-    const izgara = a.el("div", { class: "izgara dort" }, resimler.map(r => {
-      const b = a.el("button", { class: "karo buyukkaro", "aria-label": "Kart", onclick: () => {
-        if (acik.length === 2 || b.textContent) return;
-        b.textContent = r; acik.push(b);
+    const izgara = a.el("div", { class: "izgara uclu" }, kartlar.map(([yazi, cift]) => {
+      const b = a.el("button", { class: "eskart", "aria-label": "Kapalı kart", onclick: () => {
+        if (acik.length === 2 || b.textContent !== "?") return;
+        b.textContent = yazi; b.removeAttribute("aria-label"); acik.push([b, cift]);
         if (acik.length < 2) return;
         hamle++;
-        if (acik[0].textContent === r) { acik.forEach(x => x.classList.add("dogru")); acik = []; bulunan++; bilgi.textContent = bulunan === 8 ? `Bitti! ${hamle} hamlede. 🎉` : `${hamle} hamle`; }
-        else setTimeout(() => { acik.forEach(x => { x.textContent = ""; }); acik = []; bilgi.textContent = `${hamle} hamle`; }, 800);
-      } });
+        if (acik[0][1] === cift) { acik.forEach(x => x[0].classList.add("dogru")); acik = []; bulunan++; bilgi.textContent = bulunan === 6 ? `Bitti! ${hamle} hamlede. 🎉` : `${hamle} hamle`; }
+        else setTimeout(() => { acik.forEach(x => { x[0].textContent = "?"; x[0].setAttribute("aria-label", "Kapalı kart"); }); acik = []; bilgi.textContent = `${hamle} hamle`; }, 1400);
+      } }, "?");
       return b;
     }));
-    a.sayfa("Hafıza kartları", "#/oyunlar", bilgi, izgara, a.el("button", { onclick: hafiza }, "Yeni oyun"));
+    a.sayfa(TUR[tur][0], "#/oyunlar", bilgi, izgara, a.el("button", { onclick: () => hafiza(tur) }, "Yeni oyun"), a.el("button", { onclick: () => hafiza() }, "Başka tür"));
   }
   function sudoku() {
     // geçerli bir 4x4 çözümden karıştırarak; boşluklar yalnızca tek çözüm kaldığı sürece açılır
@@ -192,5 +207,5 @@
       a.el("button", { onclick: () => indir(not) }, "📲 Uygulama olarak indir"), not);
   }
 
-  window.KESFET = { baglan(arac) { a = arac; }, ana, sayfalar: { piyano, resim, oyunlar, hafiza, sudoku, sira: siraOyunu, rahatla } };
+  window.KESFET = { baglan(arac) { a = arac; }, ana, sayfalar: { piyano, resim, oyunlar, hafiza: () => hafiza(), sudoku, sira: siraOyunu, rahatla } };
 })();
