@@ -118,8 +118,7 @@ a.dugme.ana{color:#fff}
 header #sayac{display:none}
 .elmas{display:inline-block;width:.93em;height:1.3em;margin:0 .1em;vertical-align:-.22em;background:url(ikon/elmas.svg) center/contain no-repeat}
 .vitrin .elmas{filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
-.buyukavatar{font-size:4rem;line-height:1.2}.sayilar.dortlu{grid-template-columns:repeat(4,1fr)}.sayilar.dortlu b{font-size:1.1rem}
-button.avatar{margin:0;min-width:0}button.avatar span{font-size:2rem;display:block}button.avatar[aria-pressed=true]{border:3px solid var(--ana)}
+.sayilar.dortlu{grid-template-columns:repeat(4,1fr)}.sayilar.dortlu b{font-size:1.1rem}
 .sira{display:grid;grid-template-columns:20px 28px 1fr auto auto 30px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--cizgi);font-size:.9rem}.sira.benim{font-weight:700}.sira div{min-width:0;overflow-wrap:anywhere}
 button.sil{margin:0;padding:2px;min-height:0;width:30px}
 #saatdugme{position:fixed;z-index:7;width:52px;height:52px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:1.7rem;line-height:1;display:flex;align-items:center;justify-content:center;background:var(--kart);border:2px solid var(--ana);box-shadow:0 6px 16px rgba(124,45,18,.3);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -129,7 +128,10 @@ button.sil{margin:0;padding:2px;min-height:0;width:30px}
 .panobas{gap:8px}.panobas b{flex:1}
 .plsaat{font-size:2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 .ayarla{display:flex;align-items:center;justify-content:space-between;gap:3px}#saatpano .ayarla button{width:auto;padding:6px 7px;font-size:.85rem}.ayarla b{font-size:1.1rem;white-space:nowrap}
-.panobas{display:flex;align-items:center;justify-content:space-between}button.avatar small{display:block;min-height:1.3em}
+.panobas{display:flex;align-items:center;justify-content:space-between}
 .sorufoto{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:12px;cursor:zoom-in}.sorufoto.buyuk{max-height:none;object-fit:contain;cursor:zoom-out}
 .satir{display:flex;gap:6px;align-items:center}.satir button{width:auto;margin:0}.satir select{flex:1;min-width:0}
 select,input[type=number]{font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
+.vitrin .elmas{width:1.05em;height:1.45em}
+input[type=password]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);margin:4px 0}
+.harf{width:26px;height:26px;border-radius:50%;background:var(--ana);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}

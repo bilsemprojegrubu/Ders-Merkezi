@@ -68,18 +68,9 @@
     a.kaydet();
     bildir("❄️ Serin donduruldu, bozulmadı!");
   }
-  const kirik = () => { const b = bosluk(); return b && b.gunler.length <= 3 ? b : null; };
   function harca(n) {
     if ((a.veri.elmas || 0) < n) return false;
     a.veri.elmas -= n; a.kaydet();
-    return true;
-  }
-  function onar(fiyat) {
-    const b = kirik();
-    if (!b || !harca(fiyat)) return false;
-    a.veri.donuk = a.veri.donuk || {};
-    b.gunler.forEach(g => { a.veri.donuk[g] = 1; });
-    a.kaydet();
     return true;
   }
   function elmas(veri, n) {
@@ -204,5 +195,5 @@
     window.addEventListener("hashchange", kapat);
   }
 
-  window.UI = { baglan(arac) { a = arac; menu(); koru(); document.addEventListener("visibilitychange", () => { if (!document.hidden) koru(); }); }, say, anlatim, ozet, hedefim, DERS, seri: () => seri(), kese, kirik, harca, onar, elmas, odakta: () => !!ayar.odak };
+  window.UI = { baglan(arac) { a = arac; menu(); koru(); document.addEventListener("visibilitychange", () => { if (!document.hidden) koru(); }); }, say, anlatim, ozet, hedefim, DERS, seri: () => seri(), kese, harca, elmas, odakta: () => !!ayar.odak };
 })();

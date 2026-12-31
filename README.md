@@ -22,5 +22,5 @@ Kurulum yok: `index.html` dosyasını tarayıcıda aç.
 ## Kaynak
 Konular MEB 9. Sınıf Biyoloji Ders Kitabı'na (tymm.meb.gov.tr) dayanır. Metin ve sorular yeniden yazılmıştır; kitabın PDF'i depoya eklenmez.
 - Günlük hedef, seri, puan, seviye, rozetler ve günlük takvim hatırlatması
-- Profil, turuncu elmas, seri dondurma ve onarma, kodla arkadaş ekleme (sunucu yok)
+- Profil, turuncu elmasla seri dondurma, takma adla hesap ve arkadaşlar (`supabase/hesap.sql`)
 - Sorularım: soru fotoğrafı (yazı cihazda okunur, `ocr/`), kategoriler, yıldız

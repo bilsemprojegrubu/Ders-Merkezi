@@ -517,6 +517,7 @@
   window.SAAT.baglan(arac);
   window.PROFIL.baglan(arac);
   window.SORULAR.baglan(arac);
+  window.HESAP.baglan(arac);
   window.KESFET.baglan(arac);
   yonlendir();
 })();
