@@ -13,7 +13,7 @@
       const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(k), c => c.charCodeAt(0))));
       if (typeof o.id !== "string" || typeof o.ad !== "string") return null;
       const sayi = x => Math.max(0, Math.min(1e7, Math.floor(Number(x)) || 0));
-      return { id: o.id.slice(0, 20), ad: o.ad.slice(0, 16), puan: sayi(o.puan), seri: sayi(o.seri) };
+      return { id: o.id.slice(0, 20), ad: o.ad.slice(0, 24), puan: sayi(o.puan), seri: sayi(o.seri) };
     } catch (e) { return null; }
   }
   function kendim() {
@@ -37,7 +37,7 @@
     const p = ben(), v = a.veri, m = window.UI.kese();
     const not = a.el("p", { class: "soluk", "aria-live": "polite" }, mesaj || "");
     const kutu = (deger, ad) => a.el("div", {}, a.el("b", {}, deger), a.el("span", {}, ad));
-    const adAlani = a.el("input", { type: "text", maxlength: 16, placeholder: "Takma ad (gerçek adını yazma)", value: p.ad, onchange: e => { p.ad = e.target.value.trim(); a.kaydet(); ana(); } });
+    const adAlani = a.el("input", { type: "text", maxlength: 24, placeholder: "Adın", value: p.ad, onchange: e => { p.ad = e.target.value.trim(); a.kaydet(); ana(); } });
     const liste = [Object.assign(kendim(), { benim: true }), ...Object.values(v.arkadas || {})].sort((x, y) => y.puan - x.puan);
     const kodAlani = a.el("input", { type: "text", placeholder: "Arkadaşının kodunu yapıştır" });
     const paylas = async () => {

@@ -1,4 +1,4 @@
-// Takma ad + şifre ile hesap ve arkadaşlık. E-posta ve gerçek ad istenmez.
+// Ad + şifre ile hesap ve arkadaşlık. E-posta istenmez.
 // Kayıt yalnızca davet koduyla olur (DAVET_KODU gizli değeri).
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const ANAHTAR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -33,8 +33,8 @@ async function ozetle(sifre: string, tuz: string) {
 }
 
 function takmaAd(x: unknown) {
-  const s = String(x ?? "").trim().toLocaleLowerCase("tr");
-  if (!/^[a-zçğıöşü0-9_]{3,16}$/.test(s)) throw new Hata("Takma ad 3-16 harf, rakam ya da _ olmalı.");
+  const s = String(x ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("tr");
+  if (!/^[a-zçğıöşü0-9_ ]{3,24}$/.test(s)) throw new Hata("Ad 3-24 harf, rakam ya da boşluk olmalı.");
   return s;
 }
 const q = encodeURIComponent;
@@ -57,7 +57,7 @@ async function sifreDogrula(h: any, sifre: string) {
   if (await ozetle(sifre, h.tuz) === h.ozet) return;
   const hata = h.hata + 1;
   await guncelle(h.kad, hata >= 5 ? { hata: 0, kilit: new Date(Date.now() + 15 * 60000).toISOString() } : { hata });
-  throw new Hata("Takma ad ya da şifre yanlış.", 401);
+  throw new Hata("Ad ya da şifre yanlış.", 401);
 }
 
 async function liste(kad: string) {
@@ -85,13 +85,13 @@ async function islem(g: any) {
     if (sifre.length < 6 || sifre.length > 64) throw new Hata("Şifre en az 6 karakter olmalı.");
     if (g.islem === "giris") {
       const h = await bul(kad);
-      if (!h) throw new Hata("Takma ad ya da şifre yanlış.", 401);
+      if (!h) throw new Hata("Ad ya da şifre yanlış.", 401);
       await sifreDogrula(h, sifre);
       return { jeton: await oturumAc(h), kad };
     }
     const davet = Deno.env.get("DAVET_KODU");
     if (!davet || String(g.davet ?? "").trim().toUpperCase() !== davet) throw new Hata("Davet kodu yanlış.", 403);
-    if (await bul(kad)) throw new Hata("Bu takma ad alınmış.", 409);
+    if (await bul(kad)) throw new Hata("Bu ad alınmış.", 409);
     const tuz = rastgele(16);
     await vt("hesaplar", { method: "POST", body: JSON.stringify({ kad, tuz, ozet: await ozetle(sifre, tuz) }) });
     return { jeton: await oturumAc({ kad, jetonlar: [] }), kad };
@@ -106,7 +106,7 @@ async function islem(g: any) {
   if (g.islem === "istek") {
     const hedef = takmaAd(g.hedef);
     if (hedef === kad) throw new Hata("Kendini ekleyemezsin 🙂");
-    if (!(await bul(hedef))) throw new Hata("Böyle bir takma ad yok.", 404);
+    if (!(await bul(hedef))) throw new Hata("Böyle bir ad yok.", 404);
     const var_ = (await vt(`${ikisi(kad, hedef)}&select=*`))[0];
     if (var_) {
       // karşı taraf zaten istek göndermişse bu, kabul sayılır
