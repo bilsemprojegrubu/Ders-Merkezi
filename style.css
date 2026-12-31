@@ -93,3 +93,13 @@ button.renk[aria-pressed=true]{border:3px solid var(--yazi)}
 header h1{flex:1}#sayac{white-space:nowrap}
 html[data-odak="1"] nav,html[data-odak="1"] #menudugme{display:none}
 html[data-odak="1"] #odakdugme{border-color:var(--ana);color:var(--ana);font-weight:700}
+/* turuncu tema: açık turuncu zemin, koyu turuncu butonlar, sıcak ve yumuşak gölge */
+html[data-tema=turuncu][data-mod=acik]{--bg:#ffedd8;--kart:#fffaf5;--cizgi:#f6d3b0;--yazi:#33200f;--soluk:#7a5c43;--ana:#b83f0a}
+html[data-tema=turuncu][data-mod=koyu]{--bg:#1c120b;--kart:#2a1c12;--cizgi:#4a3220;--yazi:#fbeee3;--soluk:#c4a892}
+html[data-tema=turuncu] .kart,html[data-tema=turuncu] .kare{box-shadow:0 1px 2px rgba(124,45,18,.10),0 6px 16px rgba(124,45,18,.10)}
+html[data-tema=turuncu] button:not(.ana):not(.tus):not(.renk):not(.pad):not(.balon-pat):not(:disabled),html[data-tema=turuncu] a.dugme:not(.ana){box-shadow:0 2px 6px rgba(124,45,18,.12)}
+html[data-tema=turuncu] .ana{background:linear-gradient(180deg,#c2470c,#9a3412);border-color:#9a3412;color:#fff;box-shadow:0 2px 0 #7c2d12,0 6px 14px rgba(124,45,18,.28)}
+html[data-tema=turuncu] .ana:active:not(:disabled){box-shadow:0 1px 0 #7c2d12,0 2px 6px rgba(124,45,18,.28)}
+html[data-tema=turuncu] button.hap[aria-pressed=true]{background:#9a3412;border-color:#9a3412;color:#fff}
+/* uzun konu adları kesilmesin */
+h1{white-space:normal;font-size:1.15rem;line-height:1.25}
