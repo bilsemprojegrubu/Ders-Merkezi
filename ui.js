@@ -14,6 +14,7 @@
     k.dataset.tema = TEMA[ayar.tema] ? ayar.tema : "turuncu";
     k.dataset.odak = ayar.odak ? "1" : "";
     k.dataset.mod = ayar.mod === "oto" ? (koyuMu.matches ? "koyu" : "acik") : ayar.mod;
+    document.querySelector("meta[name=theme-color]")?.setAttribute("content", TEMA[k.dataset.tema][1]);
     try { localStorage.setItem("dersmerkezi-gorunum", JSON.stringify(ayar)); } catch (e) { /* depolama kapalı */ }
   }
   uygula();

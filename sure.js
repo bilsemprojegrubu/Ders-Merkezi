@@ -4,7 +4,7 @@
   const iki = n => String(n).padStart(2, "0");
   const bicim = sn => `${sn >= 3600 ? Math.floor(sn / 3600) + ":" : ""}${iki(Math.floor(sn / 60) % 60)}:${iki(sn % 60)}`;
   const d = () => { const v = a.veri; v.sure = v.sure || { calisma: 25, mola: 5, say: null, krono: { bas: null, toplam: 0 } }; return v.sure; };
-  const kalan = () => d().say ? Math.max(0, Math.ceil((d().say.bitis - Date.now()) / 1000)) : 0;
+  const kalan = () => !d().say ? 0 : d().say.durdu ? d().say.kalan : Math.max(0, Math.ceil((d().say.bitis - Date.now()) / 1000));
   const krono = () => Math.floor((d().krono.toplam + (d().krono.bas ? Date.now() - d().krono.bas : 0)) / 1000);
 
   function hazirla() { // tarayıcı sesi ancak dokunuşla açar
@@ -31,9 +31,13 @@
   function baslat(dakika, ad) {
     hazirla(); d().say = { bitis: Date.now() + dakika * 60000, ad }; a.kaydet();
   }
+  function duraklat() { const s = d().say; if (!s || s.durdu) return; s.kalan = kalan(); s.durdu = true; a.kaydet(); tik(); }
+  function devam() { const s = d().say; if (!s || !s.durdu) return; hazirla(); s.bitis = Date.now() + s.kalan * 1000; delete s.durdu; a.kaydet(); tik(); }
+  function ekle(dakika) { const s = d().say; if (!s) return; if (s.durdu) s.kalan += dakika * 60; else s.bitis += dakika * 60000; a.kaydet(); tik(); }
+  function bitir() { d().say = null; a.kaydet(); sustur(); tik(); if (ciz) ciz(); }
   function tik() {
     const s = d(), rozet = document.getElementById("sayac");
-    if (s.say && kalan() === 0) {
+    if (s.say && !s.say.durdu && kalan() === 0) {
       const ad = s.say.ad; s.say = null; a.kaydet();
       cal(ad === "Çalışma" ? "Çalışma bitti, mola zamanı!" : ad === "Mola" ? "Mola bitti, derse dön!" : "Süre doldu!");
       if (ciz) ciz();
@@ -55,7 +59,8 @@
     const basla = (dk, ad) => { sakla(); sustur(); baslat(dk, ad); ana(); tik(); };
     a.sayfa("Süre", "#/",
       s.say ? a.el("div", { class: "kart oneri orta" }, a.el("div", {}, s.say.ad), a.el("div", { class: "saat", id: "gerisayim" }, bicim(kalan())),
-        a.el("button", { onclick: () => { s.say = null; a.kaydet(); ana(); tik(); } }, "Durdur")) : null,
+        a.el("button", { class: "ana", onclick: () => { if (s.say.durdu) devam(); else duraklat(); ana(); } }, s.say.durdu ? "Devam et" : "Beklet"),
+        a.el("button", { onclick: bitir }, "Bitir")) : null,
       a.el("div", { class: "kart" }, a.el("b", {}, "🍅 Pomodoro"),
         a.el("label", {}, "Çalışma (dakika)", calisma), a.el("label", {}, "Mola (dakika)", mola),
         a.el("button", { class: "ana", onclick: () => basla(oku(calisma, 25), "Çalışma") }, "Çalışmayı başlat"),
@@ -68,5 +73,5 @@
       a.el("p", { class: "soluk" }, "Alarmın çalması için bu sayfa açık ve ekran uyanık olmalı. Telefon sessizdeyse ses gelmeyebilir."));
   }
 
-  window.SURE = { ana, calis() { sustur(); baslat(d().calisma, "Çalışma"); tik(); }, baglan(arac) { a = arac; setInterval(tik, 500); tik(); } };
+  window.SURE = { ana, duraklat, devam, ekle, bitir, basla(dk, ad) { sustur(); baslat(dk, ad); tik(); }, durum: () => d().say ? { ad: d().say.ad, durdu: !!d().say.durdu, kalan: kalan() } : null, calis() { sustur(); baslat(d().calisma, "Çalışma"); tik(); }, baglan(arac) { a = arac; setInterval(tik, 500); tik(); } };
 })();

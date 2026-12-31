@@ -113,3 +113,11 @@ a.vitrin{display:block;color:#fff;text-decoration:none}.vitrin p{margin:12px 0 6
 .rozet.kazanildi{opacity:1;border:2px solid var(--ana)}.rozet.kazanildi span{filter:none}
 input[type=time]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
 a.dugme.ana{color:#fff}
+#flamingo{position:fixed;z-index:7;width:60px;height:60px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;background:#ffe4ec;border:2px solid #ec4899;box-shadow:0 6px 16px rgba(124,45,18,.3);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+html[data-tema=turuncu] #flamingo{box-shadow:0 6px 16px rgba(124,45,18,.3)}
+.flyazi{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#9a3412;color:#fff;border-radius:10px;padding:1px 7px;font-size:.75rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#flpano{position:fixed;z-index:7;right:12px;bottom:90px;width:min(280px,calc(100vw - 24px));margin:0;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+#flpano[hidden]{display:none}.panobas{display:flex;justify-content:space-between;align-items:center}.panobas button{width:auto;margin:0;padding:4px 10px}#flpano .ikili button{margin:4px 0}
+#yenisurum{max-width:600px;margin:6px auto}
+/* süre artık flamingoda görünüyor; başlık sıkışmasın */
+header #sayac{display:none}

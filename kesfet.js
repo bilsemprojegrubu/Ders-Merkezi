@@ -2,7 +2,21 @@
 (function () {
   let a = null, ses = null, cizim = null, kurulum = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); kurulum = e; });
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  // uygulama arkada açık kaldıysa: yeni sürüm yayınlanmış mı diye bak, varsa düğme göster
+  if (location.protocol === "https:") {
+    const damga = () => fetch("index.html", { method: "HEAD", cache: "no-store" }).then(r => r.ok ? r.headers.get("etag") : null).catch(() => null);
+    let ilk = null;
+    damga().then(x => { ilk = x; });
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden || !ilk || document.getElementById("yenisurum")) return;
+      const simdi = await damga();
+      if (!simdi || simdi === ilk) return;
+      const d = document.createElement("button");
+      d.id = "yenisurum"; d.className = "ana"; d.textContent = "🔄 Yeni sürüm var, güncelle"; d.onclick = () => location.reload();
+      document.querySelector("main").before(d);
+    });
+  }
 
   const karis = d => { const x = d.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
   const burada = h => location.hash === h;

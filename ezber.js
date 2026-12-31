@@ -71,7 +71,7 @@
       };
       const goster = a.el("button", { class: "ana", onclick: () => {
         goster.remove(); if (yazim) yazim.readOnly = true;
-        arka.append(a.el("div", { class: "kart" }, a.el("h2", {}, kart.c), yazim ? a.el("p", { class: "soluk" }, "Senin cevabın: " + (yazim.value || "(boş)")) : null, ipucu(a, kart)),
+        arka.append(a.el("div", { class: "kart" }, a.el("h2", {}, kart.c), yazim ? a.el("p", { class: "soluk" }, "Senin cevabın: " + (yazim.value || "(boş)")) : "", ipucu(a, kart)),
           a.el("button", { class: "dogru", onclick: () => cevapla(true) }, "✅ Bildim"), a.el("button", { class: "yanlis", onclick: () => cevapla(false) }, "❌ Bilemedim"));
       } }, yazim ? "Karşılaştır" : "Kartı çevir");
       a.sayfa("Ezber: " + k.ad, "#/ezber",

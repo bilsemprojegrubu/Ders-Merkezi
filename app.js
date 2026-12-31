@@ -44,7 +44,7 @@
       else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
       else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
     });
-    cocuk.flat().forEach(c => c != null && e.append(c));
+    cocuk.flat(Infinity).forEach(c => c != null && e.append(c));
     return e;
   }
   const karistir = d => { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -422,7 +422,7 @@
           return el("div", { class: "kart" }, el("b", {}, i === 0 ? "Bugün" : t.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" })),
             el("ul", {}, liste.map(k => el("li", {}, el("a", { href: "#/konu/" + k.id }, k.ad), " (oku, test çöz, anlat)"))));
         }),
-        gun > 1 ? el("p", { class: "soluk" }, "Sınavdan önceki son gün: deneme çöz ve yanlışlarını tekrar et.") : null);
+        ...(gun > 1 ? [el("p", { class: "soluk" }, "Sınavdan önceki son gün: deneme çöz ve yanlışlarını tekrar et.")] : []));
     }
     sayfa("Yazılıya hazırlık", null,
       el("div", { class: "kart" }, el("b", {}, "Sınav tarihi"), tarih, el("h3", {}, "Sınav konuları"),
@@ -509,6 +509,7 @@
   window.UI.baglan(Object.assign({ DERSLER }, arac));
   window.addEventListener("hashchange", yonlendir);
   window.SURE.baglan(arac);
+  window.FLAMINGO.baglan(arac);
   window.KESFET.baglan(arac);
   yonlendir();
 })();
