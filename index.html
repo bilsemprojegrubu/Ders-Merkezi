@@ -4,18 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ders Merkezi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/png" href="ikon/192.png">
+<link rel="apple-touch-icon" href="ikon/180.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><button id="geri" hidden aria-label="Geri">‹</button><h1 id="baslik">Ders Merkezi</h1><a id="sayac" href="#/sure" hidden></a></header>
 <main id="ekran"></main>
 <nav>
-  <a href="#/">📚<span>Dersler</span></a>
+  <a href="#/">🏠<span>Ana</span></a>
+  <a href="#/dersler">📚<span>Dersler</span></a>
   <a href="#/tekrar">🔁<span>Tekrar</span></a>
-  <a href="#/ezber">🧠<span>Ezber</span></a>
-  <a href="#/ingilizce">🗽<span>İngilizce</span></a>
-  <a href="#/sure">⏱️<span>Süre</span></a>
   <a href="#/sinav">📝<span>Sınav</span></a>
+  <a href="#/sure">⏱️<span>Süre</span></a>
 </nav>
 <script src="data/biyoloji-tema1.js"></script>
 <script src="data/biyoloji-anlatim.js"></script>
@@ -36,6 +39,7 @@
 <script src="ezber.js"></script>
 <script src="ingilizce-yol.js"></script>
 <script src="sure.js"></script>
+<script src="kesfet.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

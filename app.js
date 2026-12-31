@@ -110,12 +110,15 @@
     not.textContent = "İnen dosyayı aç ve “Takvime ekle” de. Hatırlatmalar 7, 3 ve 1 gün önce saat 17.00'de, sınav günü 07.00'de gelir.";
   }
 
-  function dersler() {
-    const parca = [];
+  function anaEkran() {
     const kalan = kalanGun();
-    if (kalan !== null) parca.push(el("a", { class: "kart oneri", href: "#/sinav" },
+    window.KESFET.ana(kalan === null ? null : el("a", { class: "kart oneri", href: "#/sinav" },
       el("b", {}, kalan === 0 ? "⏰ Sınav bugün, başarılar!" : `⏰ Sınavına ${kalan} gün kaldı`),
       el("div", { class: "soluk" }, "Çalışma planını aç")));
+  }
+
+  function dersler() {
+    const parca = [];
     if (!veri.seviyeTesti) parca.push(el("div", { class: "kart oneri" }, el("b", {}, "🎯 Seviye testi (önerilir)"),
       el("p", { class: "soluk" }, "Her konudan iki soru. Sonucuna göre soruların zorluğunu ayarlarım. İstemezsen geçebilirsin."),
       bag("Teste başla", "#/seviye", "ana"),
@@ -127,7 +130,7 @@
         : el("div", { class: "kart pasif" }, el("b", {}, x.ders), el("div", { class: "soluk" }, "Konular yakında · kitabı aşağıdaki Ders kitapları düğmesinde")));
     });
     parca.push(bag("📕 Ders kitapları", "#/kitaplar"), bag("🎯 Seviye testi", "#/seviye"), YZ_ACIK ? bag("⚙️ Yapay zekâ ayarı", "#/ayar") : null);
-    sayfa("Ders Merkezi", null, parca);
+    sayfa("Dersler", "#/", parca);
   }
 
   function ders(d) {
@@ -137,7 +140,7 @@
       u.konular.forEach(k => parca.push(el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ad), el("div", { class: "soluk" }, durum(k.id)))));
     });
     parca.push(el("p", { class: "soluk" }, "Metinler MEB kitabına dayanarak yazıldı; bir şey kitapla çelişirse kitaba ve öğretmenine güven."));
-    sayfa(d.ad, "#/", parca);
+    sayfa(d.ad, "#/dersler", parca);
   }
 
   function kitaplar() {
@@ -446,7 +449,7 @@
     const k = KONU[id];
     document.querySelectorAll("nav a").forEach(a => {
       const h = a.getAttribute("href");
-      const sekme = { ezber: "#/ezber", ingilizce: "#/ingilizce", sure: "#/sure", tazele: "#/tekrar", tekrar: "#/tekrar", yanlislar: "#/tekrar", sinav: "#/sinav", deneme: "#/sinav", kitaplar: "#/kitaplar", sohbet: "#/sohbet" }[yol] || "#/";
+      const sekme = { dersler: "#/dersler", ders: "#/dersler", konu: "#/dersler", test: "#/dersler", anlat: "#/dersler", anlamadim: "#/dersler", kontrol: "#/dersler", seviye: "#/dersler", kitaplar: "#/dersler", sure: "#/sure", tazele: "#/tekrar", tekrar: "#/tekrar", yanlislar: "#/tekrar", sinav: "#/sinav", deneme: "#/sinav", }[yol] || "#/";
       a.classList.toggle("acik", h === sekme);
     });
     if (yol === "konu" && k) return konu(k);
@@ -457,6 +460,8 @@
     if (yol === "tazele" && k) return test("Tazeleme: " + k.ad, k.sorular.concat(window.soruUret(k.id, 20)), "#/tekrar", 5);
     if (yol === "ingilizce") return window.INGILIZCE.ana(arac);
     if (yol === "sure") return window.SURE.ana();
+    if (yol === "dersler") return dersler();
+    if (Object.hasOwn(window.KESFET.sayfalar, yol || "")) return window.KESFET.sayfalar[yol]();
     if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);
     const d = DERSLER.find(x => x.id === id);
     if (yol === "ders" && d) return ders(d);
@@ -469,11 +474,12 @@
     if (yol === "tekrar") return tekrar();
     if (yol === "sinav") return sinavEkrani();
     if (yol === "deneme") return deneme();
-    dersler();
+    anaEkran();
   }
   // yapay zekâ dosyasının kullandığı parçalar
   const arac = { el, sayfa, bag, veri, kaydet, KONU, SIRA, sonucEkle, test, ekran };
   window.addEventListener("hashchange", yonlendir);
   window.SURE.baglan(arac);
+  window.KESFET.baglan(arac);
   yonlendir();
 })();

@@ -48,3 +48,16 @@ input[type=number]{width:100%;box-sizing:border-box;font:inherit;padding:10px;ma
 #alarm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}#alarm .kart{width:100%;max-width:360px;text-align:center}
 .karolar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.karo-alan{display:flex;flex-wrap:wrap;gap:8px;min-height:56px}
 button.karo{width:auto;margin:0;padding:10px 14px}.basamak:disabled{opacity:.5}summary{cursor:pointer}
+.izgara{display:grid;gap:10px;margin:10px 0}.iki{grid-template-columns:1fr 1fr}.dort{grid-template-columns:repeat(4,1fr);gap:6px}.bes{grid-template-columns:repeat(5,1fr)}
+.kare{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 6px;border-radius:16px;background:var(--kart);border:1px solid var(--cizgi);color:var(--yazi);text-decoration:none;font-weight:600}.kare span{font-size:2.2rem}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.klavye{position:relative;height:220px;margin:8px 0;touch-action:none;user-select:none;-webkit-user-select:none}
+button.tus{position:absolute;top:0;margin:0;padding:0 0 8px;border:1px solid #111;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;font-size:.8rem;min-height:0;touch-action:none}
+button.tus.beyaz{height:100%;background:#fff;color:#111}button.tus.siyah{height:60%;background:#111;color:#fff;z-index:2}
+button.tus.basili{background:#a5b4fc}button.tus.sirada{background:#facc15}
+.tuval{width:100%;height:auto;background:#fff;border:1px solid var(--cizgi);border-radius:12px;touch-action:none}
+button.renk{width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;border:2px solid var(--cizgi)}
+button.buyukkaro{aspect-ratio:1;font-size:1.8rem;padding:0;min-width:0}button.sabit{font-weight:800;background:var(--bg)}button.sagcizgi{border-right:4px solid var(--ana)}button.altcizgi{border-bottom:4px solid var(--ana)}
+button.pad{aspect-ratio:1;margin:0;opacity:.55;border:0}button.pad.yanik{opacity:1;box-shadow:0 0 18px currentColor}
+.nefes{width:160px;height:160px;margin:10px auto;border-radius:50%;background:var(--ana);opacity:.7;transform:scale(.45);transition:transform 4s ease-in-out}
+button.balon-pat{aspect-ratio:1;margin:0;padding:0;min-height:0;border-radius:50%;background:#93c5fd;border:2px solid #2563eb}button.balon-pat.patladi{background:transparent;border-style:dashed;opacity:.4}
