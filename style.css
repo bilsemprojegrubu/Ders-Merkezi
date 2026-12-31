@@ -76,7 +76,7 @@ nav a{transition:color .2s}nav a.acik{background:color-mix(in srgb,var(--ana) 12
 .kare{border-radius:20px;box-shadow:0 2px 10px rgba(20,20,50,.06)}
 .vitrin{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);margin:8px 0}
 html[data-tema=mavi] .vitrin{background:linear-gradient(135deg,#0369a1,#0e7490)}html[data-tema=yesil] .vitrin{background:linear-gradient(135deg,#047857,#0f766e)}
-html[data-tema=turuncu] .vitrin{background:linear-gradient(135deg,#c2410c,#b45309)}html[data-tema=pembe] .vitrin{background:linear-gradient(135deg,#be185d,#9d174d)}
+html[data-tema=turuncu] .vitrin{background:linear-gradient(135deg,#ea580c,#9a3412)}html[data-tema=pembe] .vitrin{background:linear-gradient(135deg,#be185d,#9d174d)}
 .vitrin h2{margin:0 0 12px}.sayilar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .sayilar div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px 4px}.sayilar b{display:block;font-size:1.5rem}.sayilar span{font-size:.75rem}
 a.kart.derskarti{display:flex;gap:12px;align-items:center;border-left:6px solid var(--renk)}.derskarti>span{font-size:1.8rem}.derskarti>div{flex:1;min-width:0}.derskarti .cubuk i{background:var(--renk)}

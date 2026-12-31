@@ -1,15 +1,17 @@
 // Tema, gece modu, yan menü ve ana ekrandaki özet.
 (function () {
   let a = null;
-  const TEMA = { mor: ["Mor", "#4f46e5"], mavi: ["Mavi", "#0369a1"], yesil: ["Yeşil", "#047857"], turuncu: ["Turuncu", "#c2410c"], pembe: ["Pembe", "#be185d"] };
+  const TEMA = { turuncu: ["Turuncu", "#c2410c"], mor: ["Mor", "#4f46e5"], mavi: ["Mavi", "#0369a1"], yesil: ["Yeşil", "#047857"], pembe: ["Pembe", "#be185d"] };
   const DERS = { biyoloji: ["🧬", "#16a34a"], matematik: ["📐", "#2563eb"], fizik: ["🧲", "#7c3aed"], kimya: ["⚗️", "#db2777"], edebiyat: ["🖋️", "#b45309"], din: ["🕌", "#0d9488"], tarih: ["🏛️", "#a16207"], ingilizce: ["🗽", "#dc2626"], cografya: ["🌍", "#0891b2"] };
   const koyuMu = window.matchMedia("(prefers-color-scheme: dark)");
-  let ayar = { tema: "mor", mod: "oto" };
+  let ayar = { tema: "turuncu", mod: "oto" };
   try { ayar = Object.assign(ayar, JSON.parse(localStorage.getItem("dersmerkezi-gorunum") || "{}")); } catch (e) { /* kayıt yok */ }
+
+  if (ayar.surum !== 2) { if (ayar.tema === "mor") ayar.tema = "turuncu"; ayar.surum = 2; }
 
   function uygula() {
     const k = document.documentElement;
-    k.dataset.tema = TEMA[ayar.tema] ? ayar.tema : "mor";
+    k.dataset.tema = TEMA[ayar.tema] ? ayar.tema : "turuncu";
     k.dataset.odak = ayar.odak ? "1" : "";
     k.dataset.mod = ayar.mod === "oto" ? (koyuMu.matches ? "koyu" : "acik") : ayar.mod;
     try { localStorage.setItem("dersmerkezi-gorunum", JSON.stringify(ayar)); } catch (e) { /* depolama kapalı */ }
