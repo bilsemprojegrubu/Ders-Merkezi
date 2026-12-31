@@ -289,6 +289,7 @@
     function sor() {
       if (no >= toplam || sureBitti) {
         clearInterval(sayac);
+        if (no >= 1 && location.hash === "#/yanlislar") { window.GOREV.tekrarOdul(veri); kaydet(); }
         if (no >= 5 && dogruSayisi >= no * 0.7) { window.UI.elmas(veri, 3); kaydet(); }
         return sayfa(baslik, geri, el("div", { class: "kart" }, el("h2", {}, `${dogruSayisi} / ${toplam} doğru`), sureBitti ? el("p", { class: "kotu" }, "Süre doldu.") : null,
           el("p", {}, dogruSayisi / toplam >= 0.8 ? "Anlamışsın, harika! 👏" : "Biraz daha tekrar lazım. Yanlışların “Tekrar” bölümünde.")),
@@ -490,6 +491,8 @@
     if (yol === "hedef") return window.UI.hedefim();
     if (yol === "profil") return window.PROFIL.ana();
     if (yol === "sorularim") return window.SORULAR.ana();
+    if (yol === "tekrarsinavi") return window.GOREV.tekrarSinavi();
+    if (yol === "yaris") return window.GOREV.yaris(id, DERSLER);
     if (yol === "arkadas") return window.PROFIL.davet(id);
     if (yol === "dersler") return dersler();
     if (Object.hasOwn(window.KESFET.sayfalar, yol || "")) return window.KESFET.sayfalar[yol]();
@@ -511,6 +514,7 @@
   }
   // yapay zekâ dosyasının kullandığı parçalar
   const arac = { el, sayfa, bag, veri, kaydet, KONU, SIRA, sonucEkle, test, ekran };
+  window.GOREV.baglan(arac);
   window.UI.baglan(Object.assign({ DERSLER }, arac));
   window.addEventListener("hashchange", yonlendir);
   window.SURE.baglan(arac);

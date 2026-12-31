@@ -88,6 +88,7 @@
     veri.gunluk = veri.gunluk || {};
     const bugun = gun(), once = veri.gunluk[bugun] || 0, eskiPuan = veri.puan || 0;
     veri.gunluk[bugun] = once + 1; veri.puan = eskiPuan + puan;
+    window.GOREV.bak(veri);
     if (once + 1 === (veri.hedef || 20) && veri.hedefOdul !== bugun) { veri.hedefOdul = bugun; bildir("🎉 Günlük hedef tamam! Harikasın."); elmas(veri, 5); }
     else if (once + 1 === AKTIF) bildir("🔥 Bugünkü seri cepte!");
     else if (Math.floor(veri.puan / 200) > Math.floor(eskiPuan / 200)) bildir(`⭐ Seviye atladın: ${Math.floor(veri.puan / 200) + 1}`);
@@ -100,6 +101,7 @@
     veri.puan = (veri.puan || 0) + 50;
     bildir("🗣️ Anlattın: +50 puan");
     elmas(veri, 10);
+    window.GOREV.bak(veri);
   }
   function mesaj() {
     const n = sayi(0), s = seri(), kalan = hedef() - n;
@@ -180,7 +182,7 @@
       a.el("div", { class: "marka" }, a.el("img", { src: "ikon/192.png", alt: "" }), a.el("b", {}, "Ders Merkezi")),
       bag("🏠 Ana ekran", "#/"), bag("👤 Profil ve arkadaşlar", "#/profil"), bag("🏆 Hedefim ve rozetlerim", "#/hedef"), bag("📚 Dersler", "#/dersler"),
       a.el("details", {}, a.el("summary", {}, "📖 Ders seç"), a.DERSLER.map(d => bag(`${DERS[d.id]?.[0] || "📘"} ${d.ad}`, "#/ders/" + d.id))),
-      bag("📸 Sorularım", "#/sorularim"), bag("🔁 Tekrar", "#/tekrar"), bag("📝 Sınav ve deneme", "#/sinav"), bag("🧠 Ezber", "#/ezber"), bag("🗽 İngilizce yolu", "#/ingilizce"), bag("⏱️ Süre", "#/sure"),
+      bag("📸 Sorularım", "#/sorularim"), bag("⚔️ Arkadaş yarışı", "#/yaris"), bag("📓 Haftalık tekrar", "#/tekrarsinavi"), bag("🔁 Tekrar", "#/tekrar"), bag("📝 Sınav ve deneme", "#/sinav"), bag("🧠 Ezber", "#/ezber"), bag("🗽 İngilizce yolu", "#/ingilizce"), bag("⏱️ Süre", "#/sure"),
       a.el("hr"), bag("🎹 Piyano", "#/piyano"), bag("🎨 Resim", "#/resim"), bag("🧩 Zekâ oyunları", "#/oyunlar"), bag("🫧 Rahatla", "#/rahatla"), bag("📕 Ders kitapları", "#/kitaplar"),
       a.el("hr"), a.el("p", { class: "soluk" }, "Görünüm"), secenekler([["acik", "☀️ Açık"], ["koyu", "🌙 Gece"], ["oto", "Otomatik"]], "mod"),
       a.el("p", { class: "soluk" }, "Tema rengi"), secenekler(Object.entries(TEMA).map(([k, [ad, renk]]) => [k, ad, renk]), "tema"));

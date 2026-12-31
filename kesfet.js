@@ -220,6 +220,7 @@
       a.el("div", { class: "izgara iki" },
         karo("📚", "Dersler", "#/dersler"), karo("🧠", "Ezber", "#/ezber"), karo("📸", "Sorularım", "#/sorularim"), karo("🗽", "İngilizce", "#/ingilizce"), karo("🧩", "Zekâ oyunları", "#/oyunlar"),
         karo("🎹", "Piyano", "#/piyano"), karo("🎨", "Resim", "#/resim"), karo("🫧", "Rahatla", "#/rahatla"), karo("⏱️", "Süre", "#/sure"), karo("👤", "Profil", "#/profil")),
+      ...window.GOREV.anaKartlar(),
       a.el("button", { onclick: () => indir(not) }, "📲 Uygulama olarak indir"), not);
   }
 

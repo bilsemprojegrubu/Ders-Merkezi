@@ -24,3 +24,4 @@ Konular MEB 9. Sınıf Biyoloji Ders Kitabı'na (tymm.meb.gov.tr) dayanır. Meti
 - Günlük hedef, seri, puan, seviye, rozetler ve günlük takvim hatırlatması
 - Profil, turuncu elmasla seri dondurma, ad ve şifreyle hesap ve arkadaşlar (`supabase/hesap.sql`)
 - Sorularım: soru fotoğrafı (yazı cihazda okunur, `ocr/`), kategoriler, yıldız
+- Haftalık görev, haftalık yanlış tekrarı, arkadaşla 10 soruluk yarış (kodla)

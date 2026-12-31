@@ -98,6 +98,23 @@
     await yaz({ id, tarih: Date.now(), metin: q.s, cevap, adet: 1, cozulen: 1, yanlis: 0, kategori: "Sorularım", not: "", yildiz: true });
   }
 
+  // fotoğraflı yanlışları tek tek yeniden dene
+  const yanlisSayisi = async () => (await hepsi()).filter(k => k.resim && k.yanlis > 0).length;
+  async function tekrar() {
+    const liste = (await hepsi()).filter(k => k.resim && k.yanlis > 0);
+    let i = 0;
+    const sor = () => {
+      if (location.hash !== "#/tekrarsinavi") return;
+      if (i >= liste.length) { window.GOREV.tekrarOdul(a.veri); a.kaydet(); return a.sayfa("Haftalık tekrar", "#/", a.el("div", { class: "kart orta" }, a.el("h2", {}, "Tekrar bitti 🎉")), a.bag("Ana ekran", "#/", "ana")); }
+      const k = liste[i++];
+      a.sayfa("Haftalık tekrar", "#/", a.el("p", { class: "soluk" }, `Fotoğraf ${i} / ${liste.length} · kâğıda yeniden çöz`),
+        a.el("div", { class: "kart" }, a.el("img", { src: URL.createObjectURL(k.resim), class: "sorufoto buyuk", alt: "Soru fotoğrafı" }), k.not ? a.el("p", {}, "📝 " + k.not) : null),
+        a.el("button", { class: "ana", onclick: async () => { k.yanlis = 0; await yaz(k); window.UI.say(a.veri, 5); a.kaydet(); sor(); } }, "✅ Bu sefer çözdüm"),
+        a.el("button", { onclick: sor }, "❌ Yine yapamadım"));
+    };
+    sor();
+  }
+
   async function ana() {
     let liste = [];
     try { liste = (await hepsi()).sort((x, y) => y.tarih - x.tarih); } catch (e) { return a.sayfa("Sorularım", "#/", a.el("p", { class: "kotu" }, "Bu tarayıcı kayıt tutamıyor (gizli sekme olabilir).")); }
@@ -141,5 +158,5 @@
       a.el("p", { class: "soluk" }, "Fotoğraflar yalnızca bu cihazda durur, hiçbir yere gönderilmez. Uygulama sorunun cevabını ya da doğruluğunu kontrol etmez."));
   }
 
-  window.SORULAR = { baglan(arac) { a = arac; }, ana, kaydetSoru, analiz };
+  window.SORULAR = { baglan(arac) { a = arac; }, ana, tekrar, yanlisSayisi, kaydetSoru, analiz };
 })();
