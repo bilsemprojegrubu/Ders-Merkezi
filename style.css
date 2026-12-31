@@ -103,3 +103,13 @@ html[data-tema=turuncu] .ana:active:not(:disabled){box-shadow:0 1px 0 #7c2d12,0 
 html[data-tema=turuncu] button.hap[aria-pressed=true]{background:#9a3412;border-color:#9a3412;color:#fff}
 /* uzun konu adları kesilmesin */
 h1{white-space:normal;font-size:1.15rem;line-height:1.25}
+a.vitrin{display:block;color:#fff;text-decoration:none}.vitrin p{margin:12px 0 6px;font-weight:600}.vitrin small{opacity:.9}
+.hedefcubuk{height:10px;border-radius:10px;background:rgba(255,255,255,.28);overflow:hidden}.hedefcubuk i{display:block;height:100%;background:#fde047;border-radius:10px}
+#tostlar{position:fixed;left:0;right:0;bottom:90px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.tost{background:#33200f;color:#fff;padding:12px 18px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;animation:tost .3s ease-out}
+@keyframes tost{from{opacity:0;transform:translateY(16px)}}
+.hafta{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.hafta div{display:flex;flex-direction:column;align-items:center}
+.rozet{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;opacity:.55;min-width:0}.rozet span{font-size:2rem;filter:grayscale(1)}.rozet b{font-size:.8rem}.rozet small{font-size:.68rem;color:var(--soluk)}
+.rozet.kazanildi{opacity:1;border:2px solid var(--ana)}.rozet.kazanildi span{filter:none}
+input[type=time]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
+a.dugme.ana{color:#fff}

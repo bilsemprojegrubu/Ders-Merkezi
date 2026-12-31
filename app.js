@@ -26,7 +26,7 @@
   try { veri = Object.assign(veri, JSON.parse(localStorage.getItem(ANAHTAR) || "{}")); } catch (e) { /* kayıt yoksa boş başla */ }
   function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(veri)); } catch (e) { /* depolama kapalı */ } }
   function kayit(id) { return veri.konu[id] || (veri.konu[id] = { son: [] }); }
-  function sonucEkle(id, puan) { window.UI.say(veri); const k = kayit(id); k.son.push(puan); k.son = k.son.slice(-12); kaydet(); }
+  function sonucEkle(id, puan) { window.UI.say(veri, puan >= 0.5 ? 10 : 2); const k = kayit(id); k.son.push(puan); k.son = k.son.slice(-12); kaydet(); }
   function basari(id) { const s = (veri.konu[id] || {}).son; return s && s.length ? s.reduce((a, b) => a + b, 0) / s.length : null; }
   function durum(id) {
     const b = basari(id);
@@ -365,6 +365,7 @@
           ...k.maddeler.map((m, i) => el("label", { class: "sec" }, kutular[i], m)),
           el("button", { onclick: e => {
             const eksik = k.maddeler.filter((m, i) => !kutular[i].checked);
+            window.UI.anlatim(veri, k.id);
             sonucEkle(k.id, 1 - eksik.length / k.maddeler.length);
             e.target.disabled = true;
             kontrol.append(el("p", { class: eksik.length ? "kotu" : "iyi" }, eksik.length ? "Eksiklerin: " + eksik.join(" · ") : "Eksik yok, süper!"),
@@ -484,6 +485,7 @@
     if (yol === "tazele" && k) return test("Tazeleme: " + k.ad, k.sorular.concat(window.soruUret(k.id, 20)), "#/tekrar", 5);
     if (yol === "ingilizce") return window.INGILIZCE.ana(arac);
     if (yol === "sure") return window.SURE.ana();
+    if (yol === "hedef") return window.UI.hedefim();
     if (yol === "dersler") return dersler();
     if (Object.hasOwn(window.KESFET.sayfalar, yol || "")) return window.KESFET.sayfalar[yol]();
     if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);

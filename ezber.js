@@ -22,7 +22,7 @@
   const bekleyen = (a, liste) => liste.filter(k => !durumlar(a)[k.id] || durumlar(a)[k.id].tarih <= gun());
   function isle(a, kart, bildi) {
     const d = durumlar(a), kutu = bildi ? Math.min(5, (d[kart.id]?.kutu || 0) + 1) : 0;
-    d[kart.id] = { kutu, tarih: gun(ARALIK[kutu]) }; a.kaydet();
+    d[kart.id] = { kutu, tarih: gun(ARALIK[kutu]) }; window.UI.say(a.veri, 2); a.kaydet();
   }
 
   function yontemSec(a, sonra) {
