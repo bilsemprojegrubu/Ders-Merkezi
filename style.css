@@ -135,3 +135,10 @@ select,input[type=number]{font:inherit;width:100%;padding:10px;border-radius:12p
 .vitrin .elmas{width:1.05em;height:1.45em}
 input[type=password]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);margin:4px 0}
 .harf{width:26px;height:26px;border-radius:50%;background:var(--ana);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+/* yan ekranda tam piyano */
+.tampiyano{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));gap:6px}
+.piust{display:flex;gap:8px;align-items:center}.piust button,.piust select{width:auto;margin:0;min-height:40px;padding:6px 14px}.piust select{flex:0 1 240px}
+.piyazi{flex:1;text-align:center;font-weight:700;color:var(--yazi)}
+.pikaydir{width:100%;margin:0;height:28px;padding:0}
+.pikutu{flex:1;min-height:0;overflow:hidden;position:relative}.tampiyano .klavye{height:100%;margin:0}
+.tampiyano button.tus{font-size:.7rem;overflow:hidden;padding-left:0;padding-right:0}

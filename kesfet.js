@@ -50,7 +50,56 @@
     "Frère Jacques": "0 2 4 0 0 2 4 0 4 5 7 4 5 7"
   };
   let oktav = 0, sarki = null, adim = 0;
+  // yan ekran: tüm ekranı kaplayan 88 tuşluk tam piyano (MIDI 21–108)
+  const yanMi = window.matchMedia("(orientation: landscape)");
+  yanMi.addEventListener("change", () => { if (burada("#/piyano")) piyano(); });
+  function tamPiyano() {
+    const siyahMi = m => [1, 3, 6, 8, 10].includes(m % 12);
+    const beyazSayi = 52, tuslar = {};
+    let gorunen = 15, beyaz = 0;
+    const yazi = a.el("span", { class: "piyazi", "aria-live": "polite" });
+    const klavye = a.el("div", { class: "klavye" }), kutu = a.el("div", { class: "pikutu" }, klavye);
+    const kaydir = a.el("input", { type: "range", min: 0, max: 1000, value: 0, class: "pikaydir", "aria-label": "Klavyede gez" });
+    const enCok = () => Math.max(1, klavye.offsetWidth - kutu.clientWidth);
+    const git = m => { const t = tuslar[m]; kutu.scrollLeft = t.offsetLeft - (kutu.clientWidth - t.offsetWidth) / 2; kaydir.value = kutu.scrollLeft / enCok() * 1000; };
+    function isaretle(goster) {
+      Object.values(tuslar).forEach(t => t.classList.remove("sirada"));
+      if (!sarki) { yazi.textContent = "Serbest çal"; return; }
+      const n = SARKI[sarki].split(" ").map(Number);
+      if (adim >= n.length) { yazi.textContent = "Bravo, şarkı bitti! 🎉"; adim = 0; }
+      else yazi.textContent = `${adim + 1} / ${n.length}`;
+      const m = 60 + n[adim], t = tuslar[m];
+      t.classList.add("sirada");
+      if (goster || t.offsetLeft < kutu.scrollLeft || t.offsetLeft + t.offsetWidth > kutu.scrollLeft + kutu.clientWidth) git(m);
+    }
+    for (let m = 21; m <= 108; m++) {
+      const siyah = siyahMi(m), ad = AD[m % 12];
+      const tus = a.el("button", { class: "tus " + (siyah ? "siyah" : "beyaz"), "aria-label": ad }, siyah ? "" : m % 12 === 0 ? `${ad}${m / 12 - 1}` : ad);
+      tus.style.left = `${(siyah ? beyaz - 0.32 : beyaz) * 100 / beyazSayi}%`;
+      tus.style.width = `${(siyah ? 0.64 : 1) * 100 / beyazSayi}%`;
+      if (!siyah) beyaz++;
+      const cal = e => {
+        e.preventDefault(); nota(440 * Math.pow(2, (m - 69) / 12)); tus.classList.add("basili"); setTimeout(() => tus.classList.remove("basili"), 180);
+        if (sarki && tus.classList.contains("sirada")) { adim++; isaretle(); }
+      };
+      tus.addEventListener("pointerdown", cal);
+      tus.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") cal(e); });
+      tuslar[m] = tus; klavye.append(tus);
+    }
+    const boyutla = () => { klavye.style.width = `${beyazSayi / gorunen * 100}%`; };
+    kaydir.addEventListener("input", () => { kutu.scrollLeft = kaydir.value / 1000 * enCok(); });
+    const sec = a.el("select", { "aria-label": "Şarkı seç", onchange: e => { sarki = e.target.value || null; adim = 0; isaretle(true); } },
+      a.el("option", { value: "" }, "Serbest çal"), Object.keys(SARKI).map(s => a.el("option", { value: s }, "🎵 " + s)));
+    sec.value = sarki || "";
+    const hepsi = a.el("button", { onclick: () => { gorunen = gorunen === 52 ? 15 : 52; hepsi.textContent = gorunen === 52 ? "🔍 Büyüt" : "88 tuşu gör"; kaydir.hidden = gorunen === 52; boyutla(); if (gorunen !== 52) git(60); isaretle(); } }, "88 tuşu gör");
+    a.sayfa("Piyano", "#/", a.el("div", { class: "tampiyano" },
+      a.el("div", { class: "piust" }, a.el("button", { "aria-label": "Geri", onclick: () => { location.hash = "#/"; } }, "‹"), sec, yazi, hepsi),
+      kaydir, kutu));
+    boyutla(); git(sarki ? 60 + Number(SARKI[sarki].split(" ")[0]) : 66); isaretle();
+  }
+
   function piyano() {
+    if (yanMi.matches) return tamPiyano();
     const genis = window.innerWidth >= 640, adet = genis ? 25 : 13; // yarım ses sayısı: 1 ya da 2 oktav
     const ipucu = a.el("p", { class: "soluk orta", "aria-live": "polite" });
     const klavye = a.el("div", { class: "klavye" }), tuslar = [];
@@ -86,7 +135,7 @@
       a.el("h3", {}, "Şarkı öğren"),
       Object.keys(SARKI).map(s => a.el("button", { class: "secenek", onclick: () => { sarki = s; adim = 0; isaretle(); window.scrollTo(0, 0); } }, "🎵 " + s)),
       a.el("button", { onclick: () => { sarki = null; isaretle(); } }, "Serbest çal"),
-      a.el("p", { class: "soluk" }, "Tableti yan çevirip bu sayfayı yeniden açarsan iki oktav çıkar. Ses gelmezse telefonun sesini aç."));
+      a.el("p", { class: "soluk" }, "Tableti yan çevirirsen tam ekran 88 tuşlu piyano açılır. Ses gelmezse sesi aç."));
     isaretle();
   }
 
