@@ -1,4 +1,4 @@
-// Fizik 9 · 2. Ünite: Kuvvet ve Hareket (1. dönem)
+// Fizik 9 · 2. Tema: Kuvvet ve Hareket (1. dönem)
 // Konu sırası ve tanımlar MEB 9. Sınıf Fizik Ders Kitabı s. 50-129. Anlatım, örnekler, şekiller ve sorular
 // kitaptan kopyalanmadan yeniden yazıldı. Kitapta olmayan genel bilgiler "(ek bilgi)" diye işaretlendi.
 // Kitaptaki sürat/hız simgesi ϑ'dır. dersler.js'ten sonra yüklenir; var olan Fizik dersine yeni ünite ekler.
@@ -482,5 +482,5 @@ ${ozet(["Öteleme: hep birlikte ilerleme.", "Dönme: eksen etrafında çember.",
     uret: n => O.uret("f11", [eslestir(HAREKET, x => `“${x}” hangi hareket türüne örnektir?`, 2)], n)
   };
 
-  window.DERSLER.find(d => d.id === "fizik").uniteler.push({ id: "fiz-t2", ad: "2. Ünite: Kuvvet ve Hareket", konular: [m5, m6, m7, m8, m9, m10, m11] });
+  window.DERSLER.find(d => d.id === "fizik").uniteler.push({ id: "fiz-t2", ad: "2. Tema: Kuvvet ve Hareket", konular: [m5, m6, m7, m8, m9, m10, m11] });
 })();
