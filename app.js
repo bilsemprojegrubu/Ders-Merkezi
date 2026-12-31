@@ -139,11 +139,18 @@
     sayfa("Dersler", "#/", parca);
   }
 
-  function ders(d) {
+  function ders(d, no) {
     const parca = [];
-    d.uniteler.forEach(u => {
-      parca.push(el("h2", {}, u.ad));
+    const u = no != null ? d.uniteler[Number(no)] : null;
+    if (u) {
       u.konular.forEach(k => parca.push(el("a", { class: "kart", href: "#/konu/" + k.id }, el("b", {}, k.ad), el("div", { class: "soluk" }, durum(k.id)))));
+      return sayfa(u.ad, "#/ders/" + d.id, parca);
+    }
+    parca.push(el("h2", {}, "Üniteler"));
+    d.uniteler.forEach((u, i) => {
+      const biten = u.konular.filter(k => veri.okundu?.[k.id]).length;
+      parca.push(el("a", { class: "kart", href: `#/ders/${d.id}/${i}` }, el("b", {}, u.ad), el("div", { class: "soluk" }, `${u.konular.length} konu · ${biten} tamam`),
+        el("div", { class: "cubuk" }, el("i", { style: `width:${biten / u.konular.length * 100}%` }))));
     });
     parca.push(el("p", { class: "soluk" }, "Metinler MEB kitabına dayanarak yazıldı; bir şey kitapla çelişirse kitaba ve öğretmenine güven."));
     parca.unshift(bag("⏱️ Süreli ders sınavı", "#/sureli/" + d.id, "ana"));
@@ -493,12 +500,13 @@
     if (yol === "sorularim") return window.SORULAR.ana();
     if (yol === "tekrarsinavi") return window.GOREV.tekrarSinavi();
     if (yol === "yaris") return window.GOREV.yaris(id, DERSLER);
+    if (yol === "dil") return window.DIL.ana(id);
     if (yol === "arkadas") return window.PROFIL.davet(id);
     if (yol === "dersler") return dersler();
     if (Object.hasOwn(window.KESFET.sayfalar, yol || "")) return window.KESFET.sayfalar[yol]();
     if (yol === "yanlislar") return test("Yanlışlarım", yanlisSorular(), "#/tekrar", 10);
     const d = DERSLER.find(x => x.id === id);
-    if (yol === "ders" && d) return ders(d);
+    if (yol === "ders" && d) return ders(d, ek);
     if (yol === "sureli" && k) return sureli(id, k.ad, () => k.sorular.concat(window.soruUret(k.id, 30)), "#/konu/" + k.id, k.id);
     if (yol === "sureli" && d) return sureli(id, d.ad, () => d.uniteler.flatMap(u => u.konular).flatMap(x => x.sorular), "#/ders/" + d.id);
     if (yol === "kitaplar") return kitaplar();
@@ -515,6 +523,7 @@
   // yapay zekâ dosyasının kullandığı parçalar
   const arac = { el, sayfa, bag, veri, kaydet, KONU, SIRA, sonucEkle, test, ekran };
   window.GOREV.baglan(arac);
+  window.DIL.baglan(arac);
   window.UI.baglan(Object.assign({ DERSLER }, arac));
   window.addEventListener("hashchange", yonlendir);
   window.SURE.baglan(arac);

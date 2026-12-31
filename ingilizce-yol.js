@@ -120,10 +120,10 @@
 
   function ana(a) {
     const d = durum(a);
-    if (!d) return a.sayfa("İngilizce", "#/",
+    if (!d) return a.sayfa("İngilizce", "#/dil",
       a.el("div", { class: "kart oneri" }, a.el("b", {}, "Önce seviyeni bulalım"), a.el("p", { class: "soluk" }, "Kolaydan zora birkaç soru. Takıldığın yerde durur, oradan başlarsın. Bilmiyorsan “Bilmiyorum” de."),
         a.el("button", { class: "ana", onclick: () => seviyeTesti(a) }, "Seviye testine başla")));
-    a.sayfa("İngilizce yolu", "#/",
+    a.sayfa("İngilizce yolu", "#/dil",
       UNITE.map((u, i) => a.el("button", { class: "secenek basamak" + (d.gecen[i] ? " dogru" : ""), disabled: i > d.acik, onclick: () => ders(a, i) },
         a.el("b", {}, `${i > d.acik ? "🔒" : d.gecen[i] ? "✅" : "▶️"} ${i + 1}. ${u.ad}`))),
       a.bag("📘 Ders kitabı konuları", "#/ders/ingilizce"),
