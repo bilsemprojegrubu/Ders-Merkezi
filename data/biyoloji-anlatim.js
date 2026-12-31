@@ -203,7 +203,7 @@ ${metabolizma}
 <h3>8. Üreme</h3>
 <p><b>Eşeysiz:</b> tek ata, döllenme yok; tek hücreliler, bazı bitkiler ve omurgasızlar. <b>Eşeyli:</b> dişi ve erkek üreme hücresi birleşir (döllenme), yavrular farklı olur. Üreme neslin devamı için gerekir ama bireyin yaşaması için zorunlu değildir.</p>
 <h3>9. Uyarılara tepki</h3>
-<p>Bakterinin bir kimyasaldan yön değiştirmesi, ayçiçeğinin Güneş'e dönmesi, geyiğin avcıdan kaçması, vücut sıcaklığının değişmesi.</p>
+<p>Bakterinin bir kimyasaldan yön değiştirmesi, ayçiçeğinin Güneş'e dönmesi, geyiğin avcıdan kaçması, sıcakta terlemek.</p>
 <h3>10. Homeostazi (iç denge)</h3>
 <p>Dışarısı değişse de iç ortamı kararlı tutmaktır: hücrede su miktarı, atıkların atılması, asit-baz dengesi, terleyerek sıcaklığı koruma.</p>
 <h3>Varyasyon ve adaptasyon</h3>
@@ -218,7 +218,7 @@ ${hatirla("Molekül, ototrof, homeostazi", "<b>Atom</b>lar birleşince <b>molek�
 <h3>İnorganik ve organik</h3>
 <p>Hücrede iki büyük grup vardır. <b>Organik</b> moleküller karbon temellidir (karbonhidrat, yağ, protein, nükleik asit, vitamin). <b>İnorganik</b> moleküller genellikle karbon içermez: <b>su, mineraller, tuzlar</b>.</p>
 <h3>Su</h3>
-<p>Canlılarda en çok bulunan maddedir. Dünya'nın yaklaşık %75'i sudur; bunun %97'si tuzlu, yalnızca %3'ü tatlıdır. Kullanılabilir tatlı su çok azdır.</p>
+<p>Canlılarda en çok bulunan maddedir. Dünya yüzeyinin yaklaşık %71'i suyla kaplıdır; bunun %97'si tuzlu, yalnızca %3'ü tatlıdır. Kullanılabilir tatlı su çok azdır.</p>
 <p>Bir su molekülü 1 oksijen + 2 hidrojen atomudur; atomlar elektron paylaşır. Oksijen elektronu kendine daha güçlü çeker (<b>elektronegatiflik</b>), bu yüzden oksijen tarafı eksi (−), hidrojen tarafı artı (+) olur. Buna <b>polarlık</b> denir.</p>
 ${su}
 <p>Zıt yükler birbirini çektiği için su molekülleri birbirine yaklaşır. Suyun özel özelliklerinin çoğu buradan gelir.</p>
@@ -243,7 +243,7 @@ ${hatirla("Anabolizma ve katabolizma", "Küçükten büyük molekül yapmak <b>a
 <p>Karbon atomlarına hidrojen, oksijen, azot, kükürt gibi elementlerin ve grupların bağlanmasıyla oluşur. İnorganiklerden büyüktür. Büyük olanlarına <b>makromolekül</b> denir.</p>
 <p><b>Monomer</b> tek yapı taşı, <b>polimer</b> monomerlerden oluşan uzun yapıdır.</p>
 ${polimer}
-<h3>A) Karbohidratlar</h3>
+<h3>A) Karbonhidratlar</h3>
 <p>Karbon, hidrojen, oksijenden oluşur (bazılarında azot da var). Çoğu temel enerji kaynağıdır.</p>
 ${karbonhidrat}
 <p><b>Monosakkaritler</b> (genel formül (CH₂O)ₙ): 5 karbonlulara <b>pentoz</b>, 6 karbonlulara <b>heksoz</b> denir.</p>

@@ -1,7 +1,11 @@
 // Mola köşesi: piyano, resim, zekâ oyunları, rahatlama. Ayrıca "uygulama olarak indir".
 (function () {
   let a = null, ses = null, cizim = null, kurulum = null;
-  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); kurulum = e; });
+  // kurulu uygulamada indirme düğmesi görünmez
+  const KURULDU = "dersmerkezi-kuruldu";
+  const kuruluMu = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || localStorage.getItem(KURULDU) === "1";
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); kurulum = e; localStorage.removeItem(KURULDU); });
+  window.addEventListener("appinstalled", () => { localStorage.setItem(KURULDU, "1"); document.getElementById("indirdugme")?.remove(); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
   // uygulama arkada açık kaldıysa: yeni sürüm yayınlanmış mı diye bak, varsa düğme göster
   if (location.protocol === "https:") {
@@ -277,7 +281,7 @@
         karo("📚", "Dersler", "#/dersler"), karo("🧠", "Ezber", "#/ezber"), karo("📸", "Sorularım", "#/sorularim"), karo("🗽", "Yabancı Dil", "#/dil"), karo("🧩", "Zekâ oyunları", "#/oyunlar"),
         karo("🎹", "Piyano", "#/piyano"), karo("🎨", "Resim", "#/resim"), karo("🫧", "Rahatla", "#/rahatla"), karo("⏱️", "Süre", "#/sure"), karo("👤", "Profil", "#/profil")),
       ...window.GOREV.anaKartlar(),
-      a.el("button", { onclick: () => indir(not) }, "📲 Uygulama olarak indir"), not);
+      kuruluMu() ? null : a.el("button", { id: "indirdugme", onclick: () => indir(not) }, "📲 Uygulama olarak indir"), not);
   }
 
   window.KESFET = { baglan(arac) { a = arac; }, ana, sayfalar: { piyano, resim, oyunlar, hafiza: () => hafiza(), sudoku, sira: siraOyunu, rahatla } };
