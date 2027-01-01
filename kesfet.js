@@ -57,10 +57,13 @@
   // yan ekran: tüm ekranı kaplayan 88 tuşluk tam piyano (MIDI 21–108)
   const yanMi = window.matchMedia("(orientation: landscape)");
   yanMi.addEventListener("change", () => { if (burada("#/piyano")) piyano(); });
+  let setSecimi = null; // 2, 3 ya da 0 (88 tuşun hepsi)
   function tamPiyano() {
+    const buyuk = Math.min(window.innerWidth, window.innerHeight) >= 600; // tablet, bilgisayar
     const siyahMi = m => [1, 3, 6, 8, 10].includes(m % 12);
     const beyazSayi = 52, tuslar = {};
-    let gorunen = 15, beyaz = 0;
+    if (setSecimi === null || (!buyuk && setSecimi === 0)) setSecimi = buyuk ? 0 : 3;
+    let gorunen = 52, beyaz = 0;
     const yazi = a.el("span", { class: "piyazi", "aria-live": "polite" });
     const klavye = a.el("div", { class: "klavye" }), kutu = a.el("div", { class: "pikutu" }, klavye);
     const kaydir = a.el("input", { type: "range", min: 0, max: 1000, value: 0, class: "pikaydir", "aria-label": "Klavyede gez" });
@@ -90,16 +93,22 @@
       tus.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") cal(e); });
       tuslar[m] = tus; klavye.append(tus);
     }
-    const boyutla = () => { klavye.style.width = `${beyazSayi / gorunen * 100}%`; };
-    kaydir.addEventListener("input", () => { kutu.scrollLeft = kaydir.value / 1000 * enCok(); });
+    const boyutla = () => { gorunen = setSecimi ? setSecimi * 7 + 1 : beyazSayi; klavye.style.width = `${beyazSayi / gorunen * 100}%`; kaydir.hidden = !setSecimi; };
     const sec = a.el("select", { "aria-label": "Şarkı seç", onchange: e => { sarki = e.target.value || null; adim = 0; isaretle(true); } },
       a.el("option", { value: "" }, "Serbest çal"), Object.keys(SARKI).map(s => a.el("option", { value: s }, "🎵 " + s)));
     sec.value = sarki || "";
-    const hepsi = a.el("button", { onclick: () => { gorunen = gorunen === 52 ? 15 : 52; hepsi.textContent = gorunen === 52 ? "🔍 Büyüt" : "88 tuşu gör"; kaydir.hidden = gorunen === 52; boyutla(); if (gorunen !== 52) git(60); isaretle(); } }, "88 tuşu gör");
+    // görünen bölüm bir “Do” tuşundan başlasın
+    const hizala = () => { if (!setSecimi) return; kutu.scrollLeft = tuslar[setSecimi === 3 ? 48 : 60].offsetLeft; kaydir.value = kutu.scrollLeft / enCok() * 1000; };
+    const secenekler = (buyuk ? [[2, "2 set"], [3, "3 set"], [0, "Hepsi"]] : [[2, "2 set"], [3, "3 set"]]).map(([n, ad]) => {
+      const d = a.el("button", { class: "setsec", "aria-pressed": String(n === setSecimi), onclick: () => {
+        setSecimi = n; secenekler.forEach(x => x.setAttribute("aria-pressed", String(x === d))); boyutla(); hizala(); isaretle();
+      } }, ad);
+      return d;
+    });
     a.sayfa("Piyano", "#/", a.el("div", { class: "tampiyano" },
-      a.el("div", { class: "piust" }, a.el("button", { "aria-label": "Geri", onclick: () => { location.hash = "#/"; } }, "‹"), sec, yazi, hepsi),
+      a.el("div", { class: "piust" }, a.el("button", { "aria-label": "Geri", onclick: () => { location.hash = "#/"; } }, "‹"), sec, yazi, secenekler),
       kaydir, kutu));
-    boyutla(); git(sarki ? 60 + Number(SARKI[sarki].split(" ")[0]) : 66); isaretle();
+    boyutla(); hizala(); isaretle();
   }
 
   function piyano() {
