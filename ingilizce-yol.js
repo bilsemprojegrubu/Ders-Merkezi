@@ -135,7 +135,6 @@
     a.sayfa("İngilizce yolu", "#/dil/ingilizce",
       UNITE.map((u, i) => a.el("button", { class: "secenek basamak" + (d.gecen[i] ? " dogru" : ""), disabled: i > d.acik, onclick: () => ders(a, i) },
         a.el("b", {}, `${i > d.acik ? "🔒" : d.gecen[i] ? "✅" : "▶️"} ${i + 1}. ${u.ad}`))),
-      a.bag("📘 Ders kitabı konuları", "#/ders/ingilizce"),
       a.el("button", { onclick: () => seviyeTesti(a) }, "Seviye testini yeniden yap"));
   }
 

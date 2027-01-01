@@ -75,9 +75,9 @@
       a.bag("🗽 İngilizce yolu (basamak basamak)", "#/ingilizce", "ana"),
       a.el("button", { onclick: () => surukleOyunu("deyim") }, "🖐️ Sürükle eşleştir: kalıp ifadeler"),
       a.el("button", { onclick: () => surukleOyunu("ek") }, "🖐️ Sürükle eşleştir: kelime ekleri"),
-      a.bag(TUR.deyim.ad, "#/dil/deyim"), a.bag(TUR.ek.ad, "#/dil/ek"), a.bag("📘 Ders kitabı konuları", "#/ders/ingilizce"));
+      a.bag(TUR.deyim.ad, "#/dil/deyim"), a.bag(TUR.ek.ad, "#/dil/ek"));
     a.sayfa("Yabancı Dil", "#/",
-      a.el("p", { class: "soluk" }, "Bir dil seç."),
+      a.el("p", { class: "soluk" }, "Dil öğrenme bölümü. Okul İngilizcesi ve ders kitabı konuları “Dersler”de."),
       DILLER.map(([bayrak, ad, yol]) => yol
         ? a.el("a", { class: "kart dilkart", href: yol }, a.el("span", {}, bayrak), a.el("b", {}, ad))
         : a.el("div", { class: "kart dilkart yakinda" }, a.el("span", {}, bayrak), a.el("div", {}, a.el("b", {}, ad), a.el("div", { class: "soluk" }, "Yakında")))));
