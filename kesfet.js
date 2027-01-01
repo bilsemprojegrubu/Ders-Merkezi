@@ -212,8 +212,15 @@
       } }, "?");
       return b;
     }));
-    a.sayfa(TUR[tur][0], "#/oyunlar", bilgi, izgara, aciklama, a.el("button", { onclick: () => hafiza(tur) }, "Yeni oyun"), a.el("button", { onclick: () => hafiza() }, "Başka tür"));
+    a.sayfa(TUR[tur][0], "#/oyunlar", a.el("button", { onclick: () => surukleOyna(tur) }, "🖐️ Sürükleyerek eşleştir"), bilgi, izgara, aciklama, a.el("button", { onclick: () => hafiza(tur) }, "Yeni oyun"), a.el("button", { onclick: () => hafiza() }, "Başka tür"));
   }
+  function surukleOyna(tur) {
+    const sonra = a.el("div");
+    a.sayfa(TUR[tur][0], "#/oyunlar", window.SURUKLE.eslestir(a, TUR[tur][1]().map(([x, y]) => [x, y]),
+      () => sonra.replaceChildren(a.el("button", { class: "ana", onclick: () => surukleOyna(tur) }, "Yeni tur"))), sonra,
+      a.el("button", { onclick: () => hafiza(tur) }, "Kapalı kartlarla oyna"), a.el("button", { onclick: () => hafiza() }, "Başka tür"));
+  }
+
   function sudoku() {
     // geçerli bir 4x4 çözümden karıştırarak; boşluklar yalnızca tek çözüm kaldığı sürece açılır
     const taban = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]];

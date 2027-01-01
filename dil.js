@@ -56,16 +56,31 @@
 
   function liste(tur) {
     const t = TUR[tur];
-    a.sayfa(t.ad, "#/dil", a.el("button", { class: "ana", onclick: () => calis(tur) }, "🎯 10 soruyla çalış"),
+    a.sayfa(t.ad, "#/dil/ingilizce", a.el("button", { class: "ana", onclick: () => calis(tur) }, "🎯 10 soruyla çalış"),
       t.liste.map(([x, anlam, ornek]) => a.el("div", { class: "kart" }, a.el("b", {}, x), " — " + anlam, a.el("p", { class: "soluk" }, ornek),
         tur === "deyim" ? a.el("button", { class: "hap", onclick: () => soyle(x + ". " + ornek) }, "🔊 Dinle") : null)));
   }
 
+  // her ifadeyi karşılığına sürükle (5 çift)
+  function surukleOyunu(tur) {
+    const t = TUR[tur], sonra = a.el("div");
+    a.sayfa("Sürükle eşleştir", "#/dil/ingilizce", window.SURUKLE.eslestir(a, karis(t.liste).slice(0, 5).map(([x, y]) => [x, y]),
+      () => sonra.replaceChildren(a.el("button", { class: "ana", onclick: () => surukleOyunu(tur) }, "Yeni tur"))), sonra);
+  }
+
+  const DILLER = [["🇬🇧", "İngilizce", "#/dil/ingilizce"], ["🇩🇪", "Almanca"], ["🇫🇷", "Fransızca"]];
   function ana(tur) {
     if (Object.hasOwn(TUR, tur || "")) return liste(tur);
+    if (tur === "ingilizce") return a.sayfa("İngilizce", "#/dil",
+      a.bag("🗽 İngilizce yolu (basamak basamak)", "#/ingilizce", "ana"),
+      a.el("button", { onclick: () => surukleOyunu("deyim") }, "🖐️ Sürükle eşleştir: kalıp ifadeler"),
+      a.el("button", { onclick: () => surukleOyunu("ek") }, "🖐️ Sürükle eşleştir: kelime ekleri"),
+      a.bag(TUR.deyim.ad, "#/dil/deyim"), a.bag(TUR.ek.ad, "#/dil/ek"), a.bag("📘 Ders kitabı konuları", "#/ders/ingilizce"));
     a.sayfa("Yabancı Dil", "#/",
-      a.el("p", { class: "soluk" }, "İngilizceni geliştir. Okuldaki İngilizce konuları Dersler bölümünde."),
-      a.bag("🗽 İngilizce yolu (basamak basamak)", "#/ingilizce", "ana"), a.bag(TUR.deyim.ad, "#/dil/deyim"), a.bag(TUR.ek.ad, "#/dil/ek"));
+      a.el("p", { class: "soluk" }, "Bir dil seç."),
+      DILLER.map(([bayrak, ad, yol]) => yol
+        ? a.el("a", { class: "kart dilkart", href: yol }, a.el("span", {}, bayrak), a.el("b", {}, ad))
+        : a.el("div", { class: "kart dilkart yakinda" }, a.el("span", {}, bayrak), a.el("div", {}, a.el("b", {}, ad), a.el("div", { class: "soluk" }, "Yakında")))));
   }
 
   window.DIL = { baglan(arac) { a = arac; }, ana };

@@ -59,11 +59,20 @@
     } else {
       const secilen = [], cumle = a.el("div", { class: "kart karo-alan" }), kelimeler = a.el("div", { class: "karolar" });
       const dogruSira = q.en.split(" ");
+      const guncelle = () => {
+        secilen.splice(0, secilen.length, ...cumle.children);
+        kontrol.disabled = secilen.length !== dogruSira.length;
+      };
       karis(dogruSira).forEach(w => {
-        const b = a.el("button", { class: "karo", onclick: () => {
-          if (b.parentNode === kelimeler) { cumle.append(b); secilen.push(b); } else { kelimeler.append(b); secilen.splice(secilen.indexOf(b), 1); }
-          if (secilen.length === dogruSira.length) kontrol.disabled = false; else kontrol.disabled = true;
-        } }, w);
+        const b = a.el("button", { class: "karo", onclick: () => { (b.parentNode === kelimeler ? cumle : kelimeler).append(b); guncelle(); } }, w);
+        // sürükle: cümleye bırak, başka kelimenin üstüne bırakıp araya koy, geri çıkar
+        window.SURUKLE.tasi(b, ".karo, .karo-alan, .karolar", h => {
+          if (h.classList.contains("karo")) {
+            const sagdaydi = b.parentNode === h.parentNode && [...h.parentNode.children].indexOf(b) < [...h.parentNode.children].indexOf(h);
+            sagdaydi ? h.after(b) : h.before(b);
+          } else h.append(b);
+          guncelle();
+        });
         kelimeler.append(b);
       });
       const kontrol = a.el("button", { class: "ana", disabled: true, onclick: () => cevapla(secilen.map(x => x.textContent).join(" ") === q.en) }, "Kontrol et");
@@ -120,10 +129,10 @@
 
   function ana(a) {
     const d = durum(a);
-    if (!d) return a.sayfa("İngilizce", "#/dil",
+    if (!d) return a.sayfa("İngilizce", "#/dil/ingilizce",
       a.el("div", { class: "kart oneri" }, a.el("b", {}, "Önce seviyeni bulalım"), a.el("p", { class: "soluk" }, "Kolaydan zora birkaç soru. Takıldığın yerde durur, oradan başlarsın. Bilmiyorsan “Bilmiyorum” de."),
         a.el("button", { class: "ana", onclick: () => seviyeTesti(a) }, "Seviye testine başla")));
-    a.sayfa("İngilizce yolu", "#/dil",
+    a.sayfa("İngilizce yolu", "#/dil/ingilizce",
       UNITE.map((u, i) => a.el("button", { class: "secenek basamak" + (d.gecen[i] ? " dogru" : ""), disabled: i > d.acik, onclick: () => ders(a, i) },
         a.el("b", {}, `${i > d.acik ? "🔒" : d.gecen[i] ? "✅" : "▶️"} ${i + 1}. ${u.ad}`))),
       a.bag("📘 Ders kitabı konuları", "#/ders/ingilizce"),
