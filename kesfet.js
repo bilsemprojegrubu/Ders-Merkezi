@@ -57,9 +57,11 @@
   // yan ekran: tüm ekranı kaplayan piyano
   const yanMi = window.matchMedia("(orientation: landscape)");
   yanMi.addEventListener("change", () => { if (burada("#/piyano")) piyano(); });
-  let setSayisi = 3; // 2, 3 ya da 4 set (oktav); hepsi ekrana sığar, kaydırma yok
+  let setSayisi = 3; // 2, 3, 4 set (oktav); büyük ekranda 0 = 88 tuşun hepsi. Kaydırma yok.
   function tamPiyano() {
     const siyahMi = m => [1, 3, 6, 8, 10].includes(m % 12);
+    const buyuk = Math.min(window.innerWidth, window.innerHeight) >= 600; // tablet, bilgisayar
+    if (!buyuk && !setSayisi) setSayisi = 3;
     const tuslar = {};
     const yazi = a.el("span", { class: "piyazi", "aria-live": "polite" });
     const klavye = a.el("div", { class: "klavye" });
@@ -73,11 +75,11 @@
     }
     // en ince tuş hep Do6; set sayısı arttıkça kalın sesler eklenir
     function diz() {
-      const ilk = 84 - setSayisi * 12, beyazSayi = setSayisi * 7 + 1;
+      const ilk = setSayisi ? 84 - setSayisi * 12 : 21, son = setSayisi ? 84 : 108, beyazSayi = setSayisi ? setSayisi * 7 + 1 : 52;
       let beyaz = 0;
       klavye.replaceChildren();
       Object.keys(tuslar).forEach(m => delete tuslar[m]);
-      for (let m = ilk; m <= 84; m++) {
+      for (let m = ilk; m <= son; m++) {
         const siyah = siyahMi(m), ad = AD[m % 12];
         const tus = a.el("button", { class: "tus " + (siyah ? "siyah" : "beyaz"), "aria-label": ad }, siyah ? "" : m % 12 === 0 ? `${ad}${m / 12 - 1}` : ad);
         tus.style.left = `${(siyah ? beyaz - 0.32 : beyaz) * 100 / beyazSayi}%`;
@@ -96,10 +98,10 @@
     const sec = a.el("select", { "aria-label": "Şarkı seç", onchange: e => { sarki = e.target.value || null; adim = 0; isaretle(); } },
       a.el("option", { value: "" }, "Serbest çal"), Object.keys(SARKI).map(s => a.el("option", { value: s }, "🎵 " + s)));
     sec.value = sarki || "";
-    const secenekler = [2, 3, 4].map(n => {
+    const secenekler = (buyuk ? [2, 3, 4, 0] : [2, 3, 4]).map(n => {
       const d = a.el("button", { class: "setsec", "aria-pressed": String(n === setSayisi), onclick: () => {
         setSayisi = n; secenekler.forEach(x => x.setAttribute("aria-pressed", String(x === d))); diz();
-      } }, `${n} set`);
+      } }, n ? `${n} set` : "Hepsi");
       return d;
     });
     diz();
