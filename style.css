@@ -139,8 +139,7 @@ input[type=password]{font:inherit;width:100%;padding:12px;border-radius:12px;bor
 .tampiyano{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));gap:6px}
 .piust{display:flex;gap:8px;align-items:center}.piust button,.piust select{width:auto;margin:0;min-height:40px;padding:6px 14px}.piust select{flex:0 1 240px}
 .piyazi{flex:1;text-align:center;font-weight:700;color:var(--yazi)}
-.pikaydir{width:100%;margin:0;height:28px;padding:0}
-.pikutu{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center}.tampiyano .klavye{height:min(100%,240px);margin:0;flex:none}
+.pikutu{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center}.tampiyano .klavye{width:100%;height:min(100%,240px);margin:0;flex:none}
 .tampiyano button.tus{font-size:.7rem;overflow:hidden;padding-left:0;padding-right:0}
 /* sürükle-bırak */
 .surukle{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}

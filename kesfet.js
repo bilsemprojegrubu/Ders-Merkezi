@@ -54,61 +54,58 @@
     "Frère Jacques": "0 2 4 0 0 2 4 0 4 5 7 4 5 7"
   };
   let oktav = 0, sarki = null, adim = 0;
-  // yan ekran: tüm ekranı kaplayan 88 tuşluk tam piyano (MIDI 21–108)
+  // yan ekran: tüm ekranı kaplayan piyano
   const yanMi = window.matchMedia("(orientation: landscape)");
   yanMi.addEventListener("change", () => { if (burada("#/piyano")) piyano(); });
-  let setSecimi = null; // 2, 3 ya da 0 (88 tuşun hepsi)
+  let setSayisi = 3; // 2, 3 ya da 4 set (oktav); hepsi ekrana sığar, kaydırma yok
   function tamPiyano() {
-    const buyuk = Math.min(window.innerWidth, window.innerHeight) >= 600; // tablet, bilgisayar
     const siyahMi = m => [1, 3, 6, 8, 10].includes(m % 12);
-    const beyazSayi = 52, tuslar = {};
-    if (setSecimi === null || (!buyuk && setSecimi === 0)) setSecimi = buyuk ? 0 : 3;
-    let gorunen = 52, beyaz = 0;
+    const tuslar = {};
     const yazi = a.el("span", { class: "piyazi", "aria-live": "polite" });
-    const klavye = a.el("div", { class: "klavye" }), kutu = a.el("div", { class: "pikutu" }, klavye);
-    const kaydir = a.el("input", { type: "range", min: 0, max: 1000, value: 0, class: "pikaydir", "aria-label": "Klavyede gez" });
-    const enCok = () => Math.max(1, klavye.offsetWidth - kutu.clientWidth);
-    const git = m => { const t = tuslar[m]; kutu.scrollLeft = t.offsetLeft - (kutu.clientWidth - t.offsetWidth) / 2; kaydir.value = kutu.scrollLeft / enCok() * 1000; };
-    function isaretle(goster) {
+    const klavye = a.el("div", { class: "klavye" });
+    function isaretle() {
       Object.values(tuslar).forEach(t => t.classList.remove("sirada"));
       if (!sarki) { yazi.textContent = "Serbest çal"; return; }
       const n = SARKI[sarki].split(" ").map(Number);
       if (adim >= n.length) { yazi.textContent = "Bravo, şarkı bitti! 🎉"; adim = 0; }
       else yazi.textContent = `${adim + 1} / ${n.length}`;
-      const m = 60 + n[adim], t = tuslar[m];
-      t.classList.add("sirada");
-      if (goster || t.offsetLeft < kutu.scrollLeft || t.offsetLeft + t.offsetWidth > kutu.scrollLeft + kutu.clientWidth) git(m);
+      tuslar[60 + n[adim]]?.classList.add("sirada");
     }
-    for (let m = 21; m <= 108; m++) {
-      const siyah = siyahMi(m), ad = AD[m % 12];
-      const tus = a.el("button", { class: "tus " + (siyah ? "siyah" : "beyaz"), "aria-label": ad }, siyah ? "" : m % 12 === 0 ? `${ad}${m / 12 - 1}` : ad);
-      tus.style.left = `${(siyah ? beyaz - 0.32 : beyaz) * 100 / beyazSayi}%`;
-      tus.style.width = `${(siyah ? 0.64 : 1) * 100 / beyazSayi}%`;
-      if (!siyah) beyaz++;
-      const cal = e => {
-        e.preventDefault(); nota(440 * Math.pow(2, (m - 69) / 12)); tus.classList.add("basili"); setTimeout(() => tus.classList.remove("basili"), 180);
-        if (sarki && tus.classList.contains("sirada")) { adim++; isaretle(); }
-      };
-      tus.addEventListener("pointerdown", cal);
-      tus.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") cal(e); });
-      tuslar[m] = tus; klavye.append(tus);
+    // en ince tuş hep Do6; set sayısı arttıkça kalın sesler eklenir
+    function diz() {
+      const ilk = 84 - setSayisi * 12, beyazSayi = setSayisi * 7 + 1;
+      let beyaz = 0;
+      klavye.replaceChildren();
+      Object.keys(tuslar).forEach(m => delete tuslar[m]);
+      for (let m = ilk; m <= 84; m++) {
+        const siyah = siyahMi(m), ad = AD[m % 12];
+        const tus = a.el("button", { class: "tus " + (siyah ? "siyah" : "beyaz"), "aria-label": ad }, siyah ? "" : m % 12 === 0 ? `${ad}${m / 12 - 1}` : ad);
+        tus.style.left = `${(siyah ? beyaz - 0.32 : beyaz) * 100 / beyazSayi}%`;
+        tus.style.width = `${(siyah ? 0.64 : 1) * 100 / beyazSayi}%`;
+        if (!siyah) beyaz++;
+        const cal = e => {
+          e.preventDefault(); nota(440 * Math.pow(2, (m - 69) / 12)); tus.classList.add("basili"); setTimeout(() => tus.classList.remove("basili"), 180);
+          if (sarki && tus.classList.contains("sirada")) { adim++; isaretle(); }
+        };
+        tus.addEventListener("pointerdown", cal);
+        tus.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") cal(e); });
+        tuslar[m] = tus; klavye.append(tus);
+      }
+      isaretle();
     }
-    const boyutla = () => { gorunen = setSecimi ? setSecimi * 7 + 1 : beyazSayi; klavye.style.width = `${beyazSayi / gorunen * 100}%`; kaydir.hidden = !setSecimi; };
-    const sec = a.el("select", { "aria-label": "Şarkı seç", onchange: e => { sarki = e.target.value || null; adim = 0; isaretle(true); } },
+    const sec = a.el("select", { "aria-label": "Şarkı seç", onchange: e => { sarki = e.target.value || null; adim = 0; isaretle(); } },
       a.el("option", { value: "" }, "Serbest çal"), Object.keys(SARKI).map(s => a.el("option", { value: s }, "🎵 " + s)));
     sec.value = sarki || "";
-    // görünen bölüm bir “Do” tuşundan başlasın
-    const hizala = () => { if (!setSecimi) return; kutu.scrollLeft = tuslar[setSecimi === 3 ? 48 : 60].offsetLeft; kaydir.value = kutu.scrollLeft / enCok() * 1000; };
-    const secenekler = (buyuk ? [[2, "2 set"], [3, "3 set"], [0, "Hepsi"]] : [[2, "2 set"], [3, "3 set"]]).map(([n, ad]) => {
-      const d = a.el("button", { class: "setsec", "aria-pressed": String(n === setSecimi), onclick: () => {
-        setSecimi = n; secenekler.forEach(x => x.setAttribute("aria-pressed", String(x === d))); boyutla(); hizala(); isaretle();
-      } }, ad);
+    const secenekler = [2, 3, 4].map(n => {
+      const d = a.el("button", { class: "setsec", "aria-pressed": String(n === setSayisi), onclick: () => {
+        setSayisi = n; secenekler.forEach(x => x.setAttribute("aria-pressed", String(x === d))); diz();
+      } }, `${n} set`);
       return d;
     });
+    diz();
     a.sayfa("Piyano", "#/", a.el("div", { class: "tampiyano" },
       a.el("div", { class: "piust" }, a.el("button", { "aria-label": "Geri", onclick: () => { location.hash = "#/"; } }, "‹"), sec, yazi, secenekler),
-      kaydir, kutu));
-    boyutla(); hizala(); isaretle();
+      a.el("div", { class: "pikutu" }, klavye)));
   }
 
   function piyano() {
@@ -148,7 +145,7 @@
       a.el("h3", {}, "Şarkı öğren"),
       Object.keys(SARKI).map(s => a.el("button", { class: "secenek", onclick: () => { sarki = s; adim = 0; isaretle(); window.scrollTo(0, 0); } }, "🎵 " + s)),
       a.el("button", { onclick: () => { sarki = null; isaretle(); } }, "Serbest çal"),
-      a.el("p", { class: "soluk" }, "Tableti yan çevirirsen tam ekran 88 tuşlu piyano açılır. Ses gelmezse sesi aç."));
+      a.el("p", { class: "soluk" }, "Yan çevirirsen tam ekran piyano açılır. Ses gelmezse sesi aç."));
     isaretle();
   }
 
