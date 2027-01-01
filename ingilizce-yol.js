@@ -63,18 +63,7 @@
         secilen.splice(0, secilen.length, ...cumle.children);
         kontrol.disabled = secilen.length !== dogruSira.length;
       };
-      karis(dogruSira).forEach(w => {
-        const b = a.el("button", { class: "karo", onclick: () => { (b.parentNode === kelimeler ? cumle : kelimeler).append(b); guncelle(); } }, w);
-        // sürükle: cümleye bırak, başka kelimenin üstüne bırakıp araya koy, geri çıkar
-        window.SURUKLE.tasi(b, ".karo, .karo-alan, .karolar", h => {
-          if (h.classList.contains("karo")) {
-            const sagdaydi = b.parentNode === h.parentNode && [...h.parentNode.children].indexOf(b) < [...h.parentNode.children].indexOf(h);
-            sagdaydi ? h.after(b) : h.before(b);
-          } else h.append(b);
-          guncelle();
-        });
-        kelimeler.append(b);
-      });
+      window.SURUKLE.dizme(cumle, kelimeler, karis(dogruSira).map(w => a.el("button", { class: "karo" }, w)), guncelle);
       const kontrol = a.el("button", { class: "ana", disabled: true, onclick: () => cevapla(secilen.map(x => x.textContent).join(" ") === q.en) }, "Kontrol et");
       alan.append(cumle, kelimeler, kontrol);
     }

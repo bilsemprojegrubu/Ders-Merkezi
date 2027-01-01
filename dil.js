@@ -61,20 +61,11 @@
         tur === "deyim" ? a.el("button", { class: "hap", onclick: () => soyle(x + ". " + ornek) }, "🔊 Dinle") : null)));
   }
 
-  // her ifadeyi karşılığına sürükle (5 çift)
-  function surukleOyunu(tur) {
-    const t = TUR[tur], sonra = a.el("div");
-    a.sayfa("Sürükle eşleştir", "#/dil/ingilizce", window.SURUKLE.eslestir(a, karis(t.liste).slice(0, 5).map(([x, y]) => [x, y]),
-      () => sonra.replaceChildren(a.el("button", { class: "ana", onclick: () => surukleOyunu(tur) }, "Yeni tur"))), sonra);
-  }
-
   const DILLER = [["🇬🇧", "İngilizce", "#/dil/ingilizce"], ["🇩🇪", "Almanca"], ["🇫🇷", "Fransızca"]];
   function ana(tur) {
     if (Object.hasOwn(TUR, tur || "")) return liste(tur);
     if (tur === "ingilizce") return a.sayfa("İngilizce", "#/dil",
       a.bag("🗽 İngilizce yolu (basamak basamak)", "#/ingilizce", "ana"),
-      a.el("button", { onclick: () => surukleOyunu("deyim") }, "🖐️ Sürükle eşleştir: kalıp ifadeler"),
-      a.el("button", { onclick: () => surukleOyunu("ek") }, "🖐️ Sürükle eşleştir: kelime ekleri"),
       a.bag(TUR.deyim.ad, "#/dil/deyim"), a.bag(TUR.ek.ad, "#/dil/ek"));
     a.sayfa("Yabancı Dil", "#/",
       a.el("p", { class: "soluk" }, "Dil öğrenme bölümü. Okul İngilizcesi ve ders kitabı konuları “Dersler”de."),

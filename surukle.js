@@ -1,67 +1,84 @@
-// Parmakla sürükle-bırak (dokunmak da çalışır) ve sürükleyerek eşleştirme oyunu.
+// Cümle kurma: kelimeyi parmakla taşı (dokunmak da çalışır). Taşırken diğer kelimeler yer açar.
 (function () {
-  // oge sürüklenir; hedefSecici'ye uyan bir şeyin üstünde bırakılırsa birakildi(hedef) çağrılır
-  function tasi(oge, hedefSecici, birakildi) {
-    let bas = null, surukluyor = false, ustunde = null, tikYut = false;
-    oge.classList.add("surukle");
-    const altindaki = e => {
-      oge.style.pointerEvents = "none";
-      const h = document.elementFromPoint(e.clientX, e.clientY)?.closest(hedefSecici);
-      oge.style.pointerEvents = "";
-      return h && h !== oge && !h.disabled ? h : null;
-    };
-    const vurgula = h => { ustunde?.classList.remove("uzerinde"); ustunde = h; h?.classList.add("uzerinde"); };
-    const bitir = () => { bas = null; surukluyor = false; vurgula(null); oge.classList.remove("tasiniyor"); oge.style.transform = ""; };
-    oge.addEventListener("pointerdown", e => { if (oge.disabled || e.button > 0) return; bas = [e.clientX, e.clientY]; tikYut = false; oge.setPointerCapture?.(e.pointerId); });
-    oge.addEventListener("pointermove", e => {
-      if (!bas) return;
-      const dx = e.clientX - bas[0], dy = e.clientY - bas[1];
-      if (!surukluyor && Math.hypot(dx, dy) < 8) return;
-      surukluyor = true; oge.classList.add("tasiniyor");
-      oge.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`;
-      vurgula(altindaki(e));
+  // degistir() çalışırken yeri değişen kelimeler yeni yerine kayarak gider
+  function kaydir(kutular, degistir) {
+    const karolar = () => kutular.flatMap(k => [...k.children]);
+    const once = new Map(karolar().map(k => [k, k.getBoundingClientRect()]));
+    degistir();
+    karolar().forEach(k => {
+      const e = once.get(k), y = k.getBoundingClientRect();
+      if (!e || (e.left === y.left && e.top === y.top)) return;
+      k.animate([{ transform: `translate(${e.left - y.left}px,${e.top - y.top}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.3,1)" });
     });
-    oge.addEventListener("pointerup", e => {
-      const h = surukluyor ? altindaki(e) : null;
-      tikYut = surukluyor;
-      bitir();
-      if (h) birakildi(h);
-    });
-    oge.addEventListener("pointercancel", bitir);
-    // sürüklemenin ardından gelen tıklama sayılmasın
-    oge.addEventListener("click", e => { if (tikYut) { tikYut = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }
 
-  // ciftler: [[terim, karşılık], …]. Karşılığı terimin üstüne sürükle (ya da önce karşılığa, sonra terime dokun).
-  function eslestir(a, ciftler, bitti) {
-    const karis = d => { const x = d.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
-    let secili = null, kalan = ciftler.length, yanlis = 0;
-    const durum = a.el("p", { class: "soluk orta", "aria-live": "polite" }, "Alttaki kartı parmağınla doğru yerin üstüne sürükle.");
-    const yerlestir = (kart, hedef) => {
-      if (!kalan || hedef.disabled) return;
-      secili?.classList.remove("secili"); secili = null;
-      if (hedef.dataset.cevap !== kart.dataset.cevap) {
-        yanlis++; hedef.classList.remove("yanlis"); void hedef.offsetWidth; hedef.classList.add("yanlis");
-        setTimeout(() => hedef.classList.remove("yanlis"), 600);
-        return;
-      }
-      hedef.classList.add("dogru"); hedef.disabled = true; hedef.querySelector(".yuva").textContent = kart.dataset.cevap; kart.remove();
-      if (--kalan === 0) { durum.textContent = yanlis ? `Bitti! 🎉 ${yanlis} yanlış deneme.` : "Bitti, hiç yanlışsız! 🌟"; window.UI.say(a.veri, 10); a.kaydet(); bitti?.(); }
+  // cumle: cevabın dizildiği kutu, havuz: kelimelerin durduğu yer
+  function dizme(cumle, havuz, karolar, degisti) {
+    const kutular = [cumle, havuz];
+    const tasi = (karo, kutu, once) => {
+      if (karo.parentNode === kutu && karo.nextElementSibling === once && once !== karo) return;
+      if (once === karo) return;
+      kaydir(kutular, () => kutu.insertBefore(karo, once));
+      degisti();
     };
-    const hedefler = ciftler.map(([terim, cevap]) => {
-      const h = a.el("button", { class: "eshedef" }, a.el("b", {}, terim), a.el("span", { class: "yuva" }, "…"));
-      h.dataset.cevap = cevap;
-      h.addEventListener("click", () => { if (secili) yerlestir(secili, h); });
-      return h;
+    karolar.forEach((karo, sira) => {
+      karo.classList.add("surukle");
+      havuz.append(karo);
+      karo.animate([{ opacity: 0, transform: "translateY(18px) scale(.7)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: sira * 70, fill: "backwards", easing: "ease-out" });
+      let suruklendi = false;
+      karo.addEventListener("click", () => {
+        if (suruklendi) { suruklendi = false; return; }
+        tasi(karo, karo.parentNode === havuz ? cumle : havuz, null);
+      });
+      karo.addEventListener("pointerdown", e => {
+        if (e.button > 0 || !e.isPrimary) return;
+        suruklendi = false;
+        const bas = [e.clientX, e.clientY], kare = karo.getBoundingClientRect();
+        const fark = [e.clientX - kare.left, e.clientY - kare.top];
+        let golge = null;
+        const hareket = m => {
+          if (m.pointerId !== e.pointerId) return;
+          if (!golge) {
+            if (Math.hypot(m.clientX - bas[0], m.clientY - bas[1]) < 6) return;
+            suruklendi = true;
+            golge = karo.cloneNode(true);
+            golge.className = "karo tasinan";
+            golge.style.width = `${kare.width}px`;
+            document.body.append(golge);
+            karo.classList.add("bosluk");
+            navigator.vibrate?.(15);
+          }
+          golge.style.left = `${m.clientX - fark[0]}px`;
+          golge.style.top = `${m.clientY - fark[1]}px`;
+          const c = cumle.getBoundingClientRect();
+          const ustunde = m.clientY > c.top - 40 && m.clientY < c.bottom + 20;
+          cumle.classList.toggle("uzerinde", ustunde);
+          const kutu = ustunde ? cumle : havuz;
+          // parmağın önündeki ilk kelime: araya oraya girer
+          const once = [...kutu.children].find(k => {
+            if (k === karo) return false;
+            const r = k.getBoundingClientRect();
+            return m.clientY < r.top || (m.clientY <= r.bottom && m.clientX < r.left + r.width / 2);
+          }) || null;
+          tasi(karo, kutu, once);
+        };
+        const birak = m => {
+          if (m.pointerId !== e.pointerId) return;
+          window.removeEventListener("pointermove", hareket);
+          window.removeEventListener("pointerup", birak);
+          window.removeEventListener("pointercancel", birak);
+          cumle.classList.remove("uzerinde");
+          if (!golge) return;
+          const y = karo.getBoundingClientRect(), g = golge;
+          const son = g.animate([{ left: g.style.left, top: g.style.top }, { left: `${y.left}px`, top: `${y.top}px`, transform: "none" }], { duration: 160, easing: "ease-out", fill: "forwards" });
+          const yerlesti = () => { g.remove(); karo.classList.remove("bosluk"); };
+          son.onfinish = yerlesti; son.oncancel = yerlesti;
+        };
+        window.addEventListener("pointermove", hareket);
+        window.addEventListener("pointerup", birak);
+        window.addEventListener("pointercancel", birak);
+      });
     });
-    const kartlar = karis(ciftler).map(([, cevap]) => {
-      const k = a.el("button", { class: "eskarsilik" }, cevap);
-      k.dataset.cevap = cevap;
-      k.addEventListener("click", () => { secili?.classList.remove("secili"); secili = secili === k ? null : k; secili?.classList.add("secili"); });
-      tasi(k, ".eshedef", h => yerlestir(k, h));
-      return k;
-    });
-    return [durum, a.el("div", { class: "eshedefler" }, hedefler), a.el("div", { class: "eskarsiliklar" }, kartlar)];
   }
 
   // sayfa değişince içerik yumuşakça gelsin
@@ -75,5 +92,5 @@
   window.addEventListener("hashchange", giris);
   window.addEventListener("DOMContentLoaded", giris);
 
-  window.SURUKLE = { tasi, eslestir };
+  window.SURUKLE = { dizme };
 })();
