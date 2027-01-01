@@ -81,16 +81,5 @@
     });
   }
 
-  // sayfa değişince içerik yumuşakça gelsin
-  let zaman;
-  const giris = () => {
-    const e = document.getElementById("ekran");
-    if (!e) return;
-    clearTimeout(zaman); e.classList.remove("giris"); void e.offsetWidth; e.classList.add("giris");
-    zaman = setTimeout(() => e.classList.remove("giris"), 600);
-  };
-  window.addEventListener("hashchange", giris);
-  window.addEventListener("DOMContentLoaded", giris);
-
   window.SURUKLE = { dizme };
 })();

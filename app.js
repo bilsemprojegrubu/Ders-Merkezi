@@ -58,6 +58,7 @@
     g.hidden = !geri; g.onclick = () => { location.hash = geri; };
     ekran.replaceChildren(...icerik.flat().filter(Boolean));
     window.scrollTo(0, 0);
+    window.GECIS.sayfa();
   }
   const bag = (yazi, adres, sinif) => el("a", { href: adres, class: "dugme " + (sinif || "") }, yazi);
 
@@ -525,7 +526,7 @@
   window.GOREV.baglan(arac);
   window.DIL.baglan(arac);
   window.UI.baglan(Object.assign({ DERSLER }, arac));
-  window.addEventListener("hashchange", yonlendir);
+  window.addEventListener("hashchange", () => window.GECIS.yap(yonlendir));
   window.SURE.baglan(arac);
   window.SAAT.baglan(arac);
   window.PROFIL.baglan(arac);

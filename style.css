@@ -153,11 +153,36 @@ button.karo.bosluk{opacity:.35;border:2px dashed var(--ana);color:transparent;bo
 @keyframes giris{from{opacity:0;transform:translateY(14px)}}
 @keyframes zipla{40%{transform:scale(1.05)}}
 @keyframes salla{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-#ekran.giris>*:not(.tampiyano){animation:giris .35s ease-out backwards}
-#ekran.giris>:nth-child(2){animation-delay:.05s}#ekran.giris>:nth-child(3){animation-delay:.1s}#ekran.giris>:nth-child(4){animation-delay:.15s}#ekran.giris>:nth-child(n+5){animation-delay:.2s}
 button.dogru,.karo.dogru,.iyi{animation:zipla .4s ease}
 button.yanlis,.kotu{animation:salla .4s ease}
 .dilkart{display:flex;gap:14px;align-items:center;font-size:1.05rem}.dilkart>span{font-size:2rem}
 .dilkart.yakinda{opacity:.6}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 a.kart.dilkart,div.kart.dilkart{display:flex;gap:14px;align-items:center}
+/* yumuşak geçişler */
+button,.dugme,a.kart,.kart,.eskart,.karo,nav a,.renk,input,select,textarea{transition:background-color .3s,color .3s,border-color .3s,box-shadow .25s,opacity .25s,transform .15s cubic-bezier(.2,.8,.3,1),filter .15s}
+body,header,nav,#cekmece{transition:background-color .35s,color .35s,border-color .35s}
+nav a.acik>*{animation:zipla .4s ease}
+a.kart:active{transform:scale(.98)}
+[aria-live]>*{animation:giris .3s cubic-bezier(.2,.8,.3,1) backwards}
+details[open]>:not(summary){animation:giris .3s ease-out backwards}
+#saatpano:not([hidden]),#perde:not([hidden]){animation:belir .22s ease-out}
+.cubuk i{animation:dol .8s cubic-bezier(.2,.8,.3,1);transition:width .5s}
+@keyframes dol{from{width:0}}
+@keyframes belir{from{opacity:0;transform:scale(.92)}}
+@keyframes cik{to{opacity:0}}
+nav{view-transition-name:altmenu}
+::view-transition{pointer-events:none}
+::view-transition-old(root){animation:cik .16s ease-in both}
+::view-transition-new(root){animation:giris .32s cubic-bezier(.2,.8,.3,1) both}
+html[data-gecis=tema]::view-transition-old(root){animation:cik .5s ease both}
+html[data-gecis=tema]::view-transition-new(root){animation:none}
+html[data-anim=kapali] *{animation:none!important;transition:none!important}
+/* her temanın kendi arka planı (açık ve gece) */
+html[data-tema=mavi][data-mod=acik]{--bg:#e3effc;--kart:#f8fbff;--cizgi:#bfd8f3;--yazi:#0f1e3d;--soluk:#4a5d82}
+html[data-tema=mavi][data-mod=koyu]{--bg:#0a1030;--kart:#131c45;--cizgi:#283a70;--yazi:#e8eefc;--soluk:#9fafd6}
+html[data-tema=yesil][data-mod=acik]{--bg:#e4f2ea;--kart:#f8fdfa;--cizgi:#c2ddce;--yazi:#122a20;--soluk:#4d6b5d}
+html[data-tema=yesil][data-mod=koyu]{--bg:#151817;--kart:#222625;--cizgi:#3a413e;--yazi:#eaf1ee;--soluk:#a3b0aa}
+html[data-tema=pembe][data-mod=acik]{--bg:#fbe8f4;--kart:#fff8fd;--cizgi:#efc6e0;--yazi:#3a1233;--soluk:#7d4f73}
+html[data-tema=pembe][data-mod=koyu]{--bg:#1c0f27;--kart:#2b183b;--cizgi:#4b2d63;--yazi:#f6eafc;--soluk:#c1a3d3}
+html[data-tema=mor][data-mod=acik]{--bg:#ecebfd;--kart:#fbfaff;--cizgi:#d2cef6;--yazi:#1e1a45;--soluk:#5c5787}
+html[data-tema=mor][data-mod=koyu]{--bg:#130f2a;--kart:#201a42;--cizgi:#393068;--yazi:#edeaff;--soluk:#ada6d8}

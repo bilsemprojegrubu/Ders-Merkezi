@@ -10,15 +10,17 @@
   if (ayar.surum !== 2) { if (ayar.tema === "mor") ayar.tema = "turuncu"; ayar.surum = 2; }
 
   function uygula() {
+    try { localStorage.setItem("dersmerkezi-gorunum", JSON.stringify(ayar)); } catch (e) { /* depolama kapalı */ }
     const k = document.documentElement;
+    k.dataset.anim = ayar.anim === "kapali" ? "kapali" : "acik";
     k.dataset.tema = TEMA[ayar.tema] ? ayar.tema : "turuncu";
     k.dataset.odak = ayar.odak ? "1" : "";
     k.dataset.mod = ayar.mod === "oto" ? (koyuMu.matches ? "koyu" : "acik") : ayar.mod;
     document.querySelector("meta[name=theme-color]")?.setAttribute("content", TEMA[k.dataset.tema][1]);
-    try { localStorage.setItem("dersmerkezi-gorunum", JSON.stringify(ayar)); } catch (e) { /* depolama kapalı */ }
   }
   uygula();
-  koyuMu.addEventListener?.("change", uygula);
+  const yumusak = () => window.GECIS.yap(uygula, "tema");
+  koyuMu.addEventListener?.("change", yumusak);
 
   const OYUN = ["piyano", "resim", "oyunlar", "hafiza", "sudoku", "sira", "rahatla"];
   function odak(acik, sureli) {
@@ -173,7 +175,7 @@
     const bag = (yazi, adres) => a.el("a", { href: adres, onclick: kapat }, yazi);
     const secenekler = (liste, anahtar) => {
       const dugmeler = liste.map(([deger, yazi, renk]) => a.el("button", { class: anahtar === "tema" ? "renk" : "hap", style: renk ? "background:" + renk : null, "aria-label": yazi, title: yazi,
-        onclick: () => { ayar[anahtar] = deger; uygula(); dugmeler.forEach((b, i) => b.setAttribute("aria-pressed", String(liste[i][0] === deger))); } }, renk ? "" : yazi));
+        onclick: () => { ayar[anahtar] = deger; yumusak(); dugmeler.forEach((b, i) => b.setAttribute("aria-pressed", String(liste[i][0] === deger))); } }, renk ? "" : yazi));
       dugmeler.forEach((b, i) => b.setAttribute("aria-pressed", String(liste[i][0] === ayar[anahtar])));
       return a.el("div", { class: "karolar" }, dugmeler);
     };
@@ -185,7 +187,8 @@
       bag("📸 Sorularım", "#/sorularim"), bag("⚔️ Arkadaş yarışı", "#/yaris"), bag("📓 Haftalık tekrar", "#/tekrarsinavi"), bag("🔁 Tekrar", "#/tekrar"), bag("📝 Sınav ve deneme", "#/sinav"), bag("🧠 Ezber", "#/ezber"), bag("🗽 Yabancı Dil", "#/dil"), bag("⏱️ Süre", "#/sure"),
       a.el("hr"), bag("🎹 Piyano", "#/piyano"), bag("🎨 Resim", "#/resim"), bag("🧩 Zekâ oyunları", "#/oyunlar"), bag("🫧 Rahatla", "#/rahatla"), bag("📕 Ders kitapları", "#/kitaplar"),
       a.el("hr"), a.el("p", { class: "soluk" }, "Görünüm"), secenekler([["acik", "☀️ Açık"], ["koyu", "🌙 Gece"], ["oto", "Otomatik"]], "mod"),
-      a.el("p", { class: "soluk" }, "Tema rengi"), secenekler(Object.entries(TEMA).map(([k, [ad, renk]]) => [k, ad, renk]), "tema"));
+      a.el("p", { class: "soluk" }, "Tema rengi"), secenekler(Object.entries(TEMA).map(([k, [ad, renk]]) => [k, ad, renk]), "tema"),
+      a.el("p", { class: "soluk" }, "Animasyonlar"), secenekler([["acik", "✨ Açık"], ["kapali", "Kapalı"]], "anim"));
     cekmece.inert = true;
     const dugme = a.el("button", { id: "menudugme", "aria-label": "Menüyü aç", "aria-expanded": "false", onclick: ac }, "☰");
     document.querySelector("header").prepend(dugme);
